@@ -28,6 +28,7 @@ class ToolContext:
     caller_number: str | None = None  # E.164 from telephony (inbound) or the dialled contact (outbound)
     now: Any = None  # datetime; injectable so evals and tests run on a fixed clock
     memory: dict[str, Any] = field(default_factory=dict)  # tool results the next tools may need (slot ids, ...)
+    agent_id: uuid.UUID | None = None  # the agent on the call (schedule_callback needs it; else read from calls)
 
 
 @dataclass(frozen=True)

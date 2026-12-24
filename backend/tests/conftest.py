@@ -69,3 +69,20 @@ async def client(db: None):
 
     async with AsyncClient(transport=ASGITransport(app=create_app()), base_url="http://test") as c:
         yield c
+
+
+@pytest.fixture
+async def org_headers(client) -> dict[str, str]:
+    """Creates an org for the dev user through the API (owner) and returns headers that select it.
+    Use `dev_headers(email)` for a second person."""
+    r = await client.post("/v1/orgs", json={"name": "Northfield Test", "time_zone": "America/New_York"})
+    assert r.status_code == 201, r.text
+    return {"X-Org-Id": r.json()["id"]}
+
+
+def dev_headers(email: str, org_id: str | None = None) -> dict[str, str]:
+    """Headers for another dev user (AUTH_MODE=dev accepts `dev:<email>` as the token)."""
+    headers = {"Authorization": f"Bearer dev:{email}"}
+    if org_id:
+        headers["X-Org-Id"] = org_id
+    return headers

@@ -1,0 +1,29 @@
+{
+  "name": "relay-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5180",
+    "lint": "test -d tools/lint/node_modules || npm ci --prefix tools/lint --no-audit --no-fund; tools/lint/node_modules/.bin/eslint -c tools/lint/eslint.config.js --max-warnings 0 .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "^7.18.8",
+    "recharts": "3.11.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.4"
+  }
+}

@@ -12,6 +12,23 @@ from fastapi import APIRouter
 
 # "package.module" of each router module; each module exposes `router`.
 ROUTER_MODULES: list[str] = [
+    # core
+    "app.api.v1.health",
+    "app.api.v1.me",
+    "app.api.v1.orgs",
+    "app.api.v1.team",
+    "app.api.v1.agents",
+    "app.api.v1.kb",
+    "app.api.v1.numbers",
+    "app.api.v1.contacts",
+    "app.api.v1.dnc",
+    "app.api.v1.messages",
+    "app.api.v1.analytics",
+    "app.api.v1.integrations",
+    "app.api.v1.webhooks",
+    "app.api.v1.api_keys",
+    # keep LAST: /v1/calls/{call_id} would swallow fixed paths like /v1/calls/ringing listed above it
+    "app.api.v1.calls",
 ]
 
 
