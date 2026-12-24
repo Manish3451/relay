@@ -26,7 +26,7 @@ with `docker exec relay-pg psql -U relay -c "create database relay_test"`).
 ## Production on Modal + Supabase (needs the owner's OK: Modal CPU is billed; Supabase free tier)
 
 1. **Supabase project** (free tier): Authentication → enable Email (and Google if wanted); set Site URL to the
-   Modal URL and add `<url>/auth/reset` to the redirect URLs. Copy:
+   Modal URL and add `<url>/app` and `<url>/reset-password` to the redirect URLs. Copy:
    - Project URL → `SUPABASE_URL`
    - Publishable (anon) key → `SUPABASE_PUBLISHABLE_KEY` (public by design)
    - Database → Connection string, **session pooler** (port 5432) or transaction pooler (6543), rewritten as
