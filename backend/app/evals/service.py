@@ -35,15 +35,23 @@ def paid_brain_allowed() -> bool:
     return s.llm_provider == "openrouter" and s.llm_api_key is not None
 
 
+def _dashboard_scenarios(families: list[str] | None):
+    """Every family. The scheduler families tick only their own scratch org (run_tick(org_id=...)), so they are
+    safe on the shared database too."""
+    return all_scenarios(families)
+
+
 async def start_run(org_id: uuid.UUID, families: list[str] | None, brain: str) -> EvalRun:
     unknown = sorted(set(families or []) - set(FAMILIES))
     if unknown:
         raise AppError("invalid", f"Unknown scenario families: {', '.join(unknown)}", status=422)
-    if brain != "rules" and not paid_brain_allowed():
-        raise AppError("paid_provider_off", "The LLM brain needs LLM_PROVIDER=openrouter and a key.", status=409)
+    if brain != "rules":
+        if not paid_brain_allowed():
+            raise AppError("paid_provider_off", "The LLM brain needs LLM_PROVIDER=openrouter and a key.", status=409)
+        raise AppError("paid_provider_off", "LLM-brain evaluations are not enabled in this version.", status=409)
     if _lock.locked():
         raise AppError("conflict", "An evaluation is already running. Try again when it has finished.", status=409)
-    scenarios = all_scenarios(families)
+    scenarios = _dashboard_scenarios(families)
     async with org_session(org_id) as s:
         run = EvalRun(org_id=org_id, status="running", brain=brain, scenario_count=len(scenarios),
                       passed_count=0, metrics={})
@@ -79,7 +87,7 @@ async def _execute(run_id: uuid.UUID, org_id: uuid.UUID, families: list[str] | N
                     run.passed_count = passed
 
         try:
-            suite = await run_suite(all_scenarios(families), brain=brain, on_result=save)
+            suite = await run_suite(_dashboard_scenarios(families), brain=brain, on_result=save)
             status, metrics = "done", suite.metrics
         except Exception:  # noqa: BLE001 - a crashed run must end as "failed", not stay "running" forever
             log.exception("eval run %s failed", run_id)

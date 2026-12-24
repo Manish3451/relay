@@ -70,7 +70,6 @@ def test_refused_tool_call_counts_against_tool_accuracy() -> None:
 
 
 def test_time_not_from_a_tool_is_a_hallucination() -> None:
-    sc = _happy()
     tools = [ToolView("check_availability", "collect", True, None, {},
                       {"slots": [{"starts_at": "2027-01-07T21:00:00+00:00"}]})]  # 4 pm New York
     snap = Snapshot(zone="America/New_York", outcome="booked", tools=tools,

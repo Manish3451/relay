@@ -71,7 +71,7 @@ WORLDS: dict[str, World] = {
         business="Cotton Hair Studio",
         time_zone="America/Chicago",
         services=(
-            ServiceDef("Haircut", 30, ("a haircut", "a trim", "my hair cut")),
+            ServiceDef("Haircut", 30, ("a haircut", "a hair trim", "my hair cut")),
             ServiceDef("Colour", 90, ("a colour appointment", "my hair coloured", "a colour")),
             ServiceDef("Beard trim", 30, ("a beard trim", "my beard tidied up", "a beard trim please")),
         ),

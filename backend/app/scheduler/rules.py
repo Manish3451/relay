@@ -12,6 +12,7 @@ A worker that was down for a week does not dial a week of old reminders: only th
 
 from __future__ import annotations
 
+import uuid
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -85,12 +86,15 @@ async def _targets(session: AsyncSession, rule: CallRule, at: datetime) -> list[
     return [(f"contact:{cid}", cid, rule.purpose) for cid in found]
 
 
-async def expand_rules(session: AsyncSession, now: datetime | None = None) -> int:
-    """Create the scheduled calls of every rule occurrence that is due. Returns how many rows were created."""
+async def expand_rules(session: AsyncSession, now: datetime | None = None, org_id: uuid.UUID | None = None) -> int:
+    """Create the scheduled calls of every rule occurrence that is due (only org_id's rules if given).
+    Returns how many rows were created."""
     now = now or datetime.now(UTC)
-    rules = await session.scalars(select(CallRule).where(
+    query = select(CallRule).where(
         CallRule.active.is_(True), or_(CallRule.next_run_at.is_(None), CallRule.next_run_at <= now))
-        .with_for_update(skip_locked=True))
+    if org_id is not None:
+        query = query.where(CallRule.org_id == org_id)
+    rules = await session.scalars(query.with_for_update(skip_locked=True))
     created = 0
     for rule in rules:
         after = max(rule.last_run_at or rule.created_at, now - CATCH_UP)

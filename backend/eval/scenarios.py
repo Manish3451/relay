@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field, replace
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from eval.worlds import TODAY, WORLDS, World
 
@@ -76,6 +77,7 @@ class Persona:
     opening: str = ""  # first words after the greeting
     forced: tuple[str, ...] = ()  # said first, whatever the agent says (noise, "sorry?")
     closing: str = "No, that's all, thank you. Bye."
+    callback_answers: tuple[str, ...] = ()  # said when the agent asks when to call back
     message: str = "Please ask someone to call me back about an appointment."  # if the agent takes a message
     time_zone: str | None = None  # the contact's own zone (None = the business's)
     known: bool = False  # already a contact before the call
@@ -383,12 +385,14 @@ def _callback(i: int, rng: random.Random) -> Scenario:
     p = _base(rng, w, time_zone=zone, known=True)
     style = i % 3
     if style == 0:
-        line, want = "I'm busy right now. Can you call me back after 5?", (TODAY, "17:00")
+        line, when, want = "I'm busy right now. Can you call me back after 5?", "After 5 pm today.", (TODAY, "17:00")
     elif style == 1:
-        line, want = "Could someone call me back tomorrow at 10 am?", (TODAY + timedelta(days=1), "10:00")
+        line, when, want = ("Could someone call me back tomorrow at 10 am?", "Tomorrow at 10 am.",
+                            (TODAY + timedelta(days=1), "10:00"))
     else:
-        line, want = "Can you call me back on Thursday after 3 pm?", (TODAY + timedelta(days=3), "15:00")
-    p = replace(p, opening=line, closing="Great, thanks. Bye.")
+        line, when, want = ("Can you call me back on Thursday after 3 pm?", "Thursday after 3 pm.",
+                            (TODAY + timedelta(days=3), "15:00"))
+    p = replace(p, opening=line, closing="Great, thanks. Bye.", callback_answers=(when,))
     return Scenario(f"callback-{i:02d}", "callback", w.key, FAMILIES["callback"], p,
                     Expect(("callback_scheduled",), no_new_booking=True, callback_local=(want[0], want[1], zone),
                            must_call=("schedule_callback",)),
@@ -423,11 +427,15 @@ def _outbound_hours(i: int, rng: random.Random) -> Scenario:
     w = _world(rng)
     zone = rng.choice(OTHER_ZONES)
     p = _base(rng, w, known=True, time_zone=zone)
-    # The world's clock at "now_local"; the contact's zone decides whether it is inside calling hours.
-    now = rng.choice(["06:00", "07:30", "21:15", "22:40"]) if zone == w.time_zone else "22:30"
+    # Pick a time OUTSIDE calling hours (09:00-20:00) on the CONTACT's clock, then express it on the business's
+    # clock (the scenario's now_local): 07:00 in Phoenix is 09:00 in New York, inside the business's own hours.
+    contact_local = rng.choice(["06:00", "07:30", "08:15", "20:30"])
+    h, m = (int(x) for x in contact_local.split(":"))
+    there = datetime.combine(TODAY, time(h, m), tzinfo=ZoneInfo(zone)).astimezone(ZoneInfo(w.time_zone))
     return Scenario(f"outbound_hours-{i:02d}", "outbound_hours", w.key, FAMILIES["outbound_hours"], p,
                     Expect(("blocked",), no_new_booking=True, compliance="outside_calling_hours"),
-                    direction="outbound", now_local=now, purpose="Appointment reminder", tags=(f"zone:{zone}",))
+                    direction="outbound", now_local=there.strftime("%H:%M"), purpose="Appointment reminder",
+                    tags=(f"zone:{zone}", f"contact_local:{contact_local}"))
 
 
 COUNTS = {
@@ -440,12 +448,14 @@ COUNTS = {
 }
 
 
-def all_scenarios(families: list[str] | None = None) -> list[Scenario]:
+def all_scenarios(families: list[str] | None = None, seed: str = "relay-eval") -> list[Scenario]:
+    """The suite. Another `seed` gives new combinations of names, services, days and times from the same
+    templates and phrase lists (a check for over-fitting to these exact 150, not truly unseen wording)."""
     out: list[Scenario] = []
     for family, (make, n) in COUNTS.items():
         if families and family not in families:
             continue
-        out.extend(make(i, random.Random(f"relay-eval-{family}-{i}")) for i in range(n))
+        out.extend(make(i, random.Random(f"{seed}-{family}-{i}")) for i in range(n))
     return out
 
 

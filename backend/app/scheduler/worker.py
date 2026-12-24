@@ -177,20 +177,22 @@ async def _push_calendar(port: CalendarPort, report: TickReport) -> None:
 
 async def run_tick(now: datetime | None = None, dialer: Dialer | None = None, calendar: CalendarPort | None = None,
                    limit: int = CLAIM_LIMIT, org_id: uuid.UUID | None = None) -> TickReport:
-    """One tick. org_id limits rings and claims to one org (eval runs on a scratch org); None = every org."""
+    """One tick. org_id = only that org's rings, rules and due calls, no cross-org housekeeping (evals);
+    None = the full tick over every org (cron)."""
     now = now or datetime.now(UTC)
     settings = get_settings()
     dialer = dialer or build_dialer(settings)
     report = TickReport()
     await _expire_rings(now, report, org_id)
     async with system_session() as s:
-        report.expanded_rules = await expand_rules(s, now)
+        report.expanded_rules = await expand_rules(s, now, org_id)
     requests = await _claim(now, timedelta(seconds=settings.ring_timeout_s), report, limit, org_id)
     await _dial(dialer, requests, now, report)
-    await _push_calendar(calendar or get_calendar(), report)
-    report.webhooks_sent = await deliver_pending(now)
-    async with system_session() as s:
-        report.campaigns_done = await finish_campaigns(s)
+    if org_id is None:  # cross-org housekeeping: a scoped tick (evals) must not touch other orgs
+        await _push_calendar(calendar or get_calendar(), report)
+        report.webhooks_sent = await deliver_pending(now)
+        async with system_session() as s:
+            report.campaigns_done = await finish_campaigns(s)
     return report
 
 
