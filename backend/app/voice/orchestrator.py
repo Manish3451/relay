@@ -36,6 +36,8 @@ from app.voice.recorder import MemoryRecorder, Recorder
 
 MAX_STEPS = 6  # brain → tools rounds per caller turn; more means the brain is stuck
 SPECIAL_STATES = ("transfer", "off_topic")
+# Facts about the line, not goals an agent chooses: always accepted (the scheduler retries voicemail).
+PLATFORM_OUTCOMES = ("voicemail", "wrong_number", "transferred", "failed")
 TRANSFERRED = "Connecting you to a person now. Please hold."
 NO_ONE = ("No one is available to take your call right now. I can take a message: what would you like us to "
           "know?")
@@ -184,7 +186,7 @@ class Conversation:
             self.failed_in_a_row = 0
         outcome = None
         if decision.end:
-            outcome = decision.end if decision.end in self.spec.outcomes else (
+            outcome = decision.end if decision.end in (*self.spec.outcomes, *PLATFORM_OUTCOMES) else (
                 "no_action" if "no_action" in self.spec.outcomes else self.spec.outcomes[0])
             if outcome != decision.end:
                 notes.append(f"outcome {decision.end!r} is not one of this agent's; used {outcome!r}")
@@ -215,10 +217,8 @@ class Conversation:
 
     def _learn(self, event: ToolEvent) -> None:
         """Code, not the model, remembers who the caller is: later tools get the contact id from here."""
-        if event.result.ok and event.name in ("find_contact", "create_contact"):
-            contact = event.result.data.get("contact") or {}
-            if contact.get("id"):
-                self.ctx.contact_id = uuid.UUID(str(contact["id"]))
+        if event.result.ok and event.name in ("find_contact", "create_contact") and event.result.data.get("contact_id"):
+            self.ctx.contact_id = uuid.UUID(str(event.result.data["contact_id"]))
 
     async def _after_tools(self, results: list[ToolEvent]) -> Reply | None:
         """Platform rules on tool results, before the brain sees them. A Reply here ends the turn."""
@@ -326,7 +326,7 @@ class Conversation:
             if not ev.result.ok:
                 continue
             data = ev.result.data
-            booking = data.get("booking") if isinstance(data.get("booking"), dict) else data
+            booking = data
             if ev.name == "book_slot":
                 done.append(f"Booked {_label(booking, self.tz)}")
             elif ev.name == "reschedule_booking":
@@ -351,7 +351,7 @@ class Conversation:
 
 def _label(booking: dict[str, Any], tz: ZoneInfo) -> str:
     starts = booking.get("starts_at")
-    name = booking.get("service_name") or ""
+    name = booking.get("service") or ""
     if not starts:
         return name or "a slot"
     dt = datetime.fromisoformat(str(starts).replace("Z", "+00:00")).astimezone(tz)

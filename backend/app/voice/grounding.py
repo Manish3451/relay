@@ -22,7 +22,7 @@ ISO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 
 
 def times_in_data(data: Any, tz: ZoneInfo) -> set[tuple[int, int]]:
-    """Every (hour, minute), in the business's zone, of every ISO datetime anywhere inside a tool result."""
+    """Every (hour, minute) inside a tool result: ISO datetimes (in the business's zone) and spoken labels."""
     found: set[tuple[int, int]] = set()
 
     def walk(value: Any) -> None:
@@ -32,7 +32,9 @@ def times_in_data(data: Any, tz: ZoneInfo) -> set[tuple[int, int]]:
         elif isinstance(value, list):
             for v in value:
                 walk(v)
-        elif isinstance(value, str) and ISO.match(value):
+        elif isinstance(value, str) and not ISO.match(value):
+            found.update(said_times(value))  # a spoken label a tool wrote ("Thu 24 Dec, 5 PM") counts too
+        elif isinstance(value, str):
             try:
                 dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
             except ValueError:

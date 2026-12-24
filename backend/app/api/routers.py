@@ -41,6 +41,11 @@ ROUTER_MODULES: list[str] = [
     "app.api.v1.outbound",
     "app.api.v1.compliance",
     "app.api.v1.scheduler",
+    # voice: before calls (fixed /v1/calls/ringing paths)
+    "app.api.v1.voice",
+    "app.api.v1.live",
+    "app.api.ws",
+    "app.telephony.routes",
     # keep LAST: /v1/calls/{call_id} would swallow fixed paths like /v1/calls/ringing listed above it
     "app.api.v1.calls",
 ]

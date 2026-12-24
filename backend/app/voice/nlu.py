@@ -56,8 +56,10 @@ INTENT_PATTERNS: dict[str, re.Pattern[str]] = {
                         r"a person|a human|the manager|staff)|transfer me|put me through)\b"),
     "callback": re.compile(r"\b(call me back|call back|ring me back|callback|call me (later|tomorrow|after|at|in|"
                            r"on|this)|give me a call)\b"),
-    "reschedule": re.compile(r"\b(reschedule|re-schedule|move (my|the|it|our)|change (my|the) (appointment|booking|"
-                             r"time|visit)|push (it|my|the) back|another (day|time) for my)\b"),
+    "reschedule": re.compile(r"\b(reschedule|re-schedule|rebook|move (my|the|our) (appointment|booking|visit)|"
+                             r"change (my|the|our) (appointment|booking|time|visit)|push (it|my|the) back|"
+                             r"another (day|time) for my|can't make (it|my) .*(another|different|move))\b"),
+    "change_existing": re.compile(r"\b(need|want|have|like) to (change|move) (it|my|the)\b"),
     "cancel": re.compile(r"\b(cancel|call off|won't be able to make|can't make (it|my))\b"),
     "book": re.compile(r"\b(book|booking|appointment|schedule|reserve|come out|come over|fix|repair|service|"
                        r"visit|slot|available|availability|opening|tune-up|tune up|check-up|checkup|cleaning|"
@@ -168,8 +170,11 @@ def _next_day_of_month(today: date, day_num: int) -> date | None:
 
 
 # ---------------------------------------------------------------- part of day and times
+GREETING = re.compile(r"\bgood (morning|afternoon|evening|day)\b")
+
+
 def parse_part_of_day(text: str) -> str | None:
-    t = norm(text)
+    t = GREETING.sub(" ", norm(text))  # "Good morning, can I come Friday afternoon?" → afternoon
     if re.search(r"\b(morning|before (noon|lunch|midday)|am\b|a\.m\.)", t):
         return "morning"
     if re.search(r"\b(afternoon|after lunch|midday|noon)\b", t):
@@ -316,8 +321,9 @@ def mentions_phone(text: str) -> bool:
 NAME_INTRO = re.compile(r"\b(?:my name is|my name's|name is|name's|this is|i am|i'm|it's|it is|call me)\s+"
                         r"([a-z][a-z'\-]+(?:\s+[a-z][a-z'\-]+){0,2})", re.I)
 NOT_NAMES = set("calling looking trying hoping wondering interested here just not good fine okay ok available "
-                "free sure sorry the a an about after before at on in for from with your you my booking a "
-                "appointment please yes no yeah thanks thank".split())
+                "free sure sorry the a an about after before at on in for from with your you my booking "
+                "appointment please yes no yeah thanks thank it's its it i'm im i this is that's name me hi hello "
+                "hey well um uh oh zero one two three four five six seven eight nine double triple".split())
 
 
 def parse_name(text: str, expecting: bool = False) -> str | None:
@@ -356,14 +362,70 @@ def parse_choice(text: str) -> int | None:
     return None
 
 
-def match_service(text: str, services: list[str]) -> str | None:
-    """The service the caller names, by its significant words ("my boiler" → "Boiler repair")."""
-    t = set(words(text))
-    stems = {w.rstrip("s") for w in t}
-    best, best_score = None, 0
+# Words callers use for a service that the service's own name does not contain (all compared as stems;
+# a phrase with a space is matched as a phrase).
+SYNONYMS: dict[str, set[str]] = {
+    "color": {"dye", "tint", "highlight", "balayage", "colour"},
+    "cut": {"haircut", "trim", "hair cut"},
+    "haircut": {"hair cut", "trim", "cut"},
+    "repair": {"fix", "broken", "leak", "leaking", "not working"},
+    "clean": {"cleaning", "hygiene"},
+    "install": {"installation", "fit", "fitting"},
+    "tune": {"tuneup", "tune up", "maintenance", "service", "serviced", "servicing", "check"},
+    "ac": {"air conditioning", "air conditioner", "aircon", "a c", "cooling"},
+    "consult": {"consultation", "advice"},
+    "initial": {"first appointment", "first visit", "first time", "new patient", "assessment", "evaluation"},
+    "follow": {"follow up", "followup", "check in", "second visit"},
+}
+GENERIC = {"service", "general", "appointment", "visit", "standard", "basic", "up", "the", "and", "for"}
+
+
+def stem(word: str) -> str:
+    """A rough English stem, enough to match "coloured" to "Colour" and "repairs" to "Repair"."""
+    w = word.lower().replace("colour", "color")
+    for suffix in ("ings", "ing", "ed", "es", "s"):
+        if len(w) > len(suffix) + 2 and w.endswith(suffix):
+            w = w[: -len(suffix)]
+            break
+    return w
+
+
+def _key_match(key: str, said: set[str], said_list: list[str], spoken: str) -> float:
+    """How well the caller's words cover one word of a service name: 2 direct or a compound ("hair cut" for
+    "haircut"), 1.5 a prefix ("hair" for "haircut") or a synonym, 0 not at all."""
+    if key in said:
+        return 2.0
+    if any(a + b == key for a, b in zip(said_list, said_list[1:], strict=False)):
+        return 2.0
+    if len(key) >= 5 and any(len(w) >= 4 and (key.startswith(w) or w.startswith(key)) for w in said):
+        return 1.5
+    synonyms = {syn for k, group in SYNONYMS.items() if stem(k) == key for syn in group}
+    if any((f" {syn} " in spoken) if " " in syn else (stem(syn) in said) for syn in synonyms):
+        return 1.5
+    return 0.0
+
+
+NOT_A_SERVICE = re.compile(r"\b(cut(ting)? (in|you off|off)|cut short)\b")
+
+
+def match_service(text: str, services: list[str], strong: bool = False) -> str | None:
+    """The service the caller names ("my hair coloured" → "Colour"). Each service scores how well the words
+    cover ITS name, so "a hair trim" picks Haircut over Beard trim ("hair" matches, "beard" does not).
+    strong=True only accepts a service whose every name word is said outright ("haircut", "hair cut"): that
+    is the bar for switching away from a service already chosen."""
+    text = NOT_A_SERVICE.sub(" ", norm(text))  # "sorry to cut in" is not a haircut
+    said_list = [stem(w) for w in words(text)]
+    said = set(said_list)
+    spoken = " " + " ".join(words(text)) + " "
+    best, best_score = None, 0.0
     for name in services:
-        keys = [w for w in words(name) if len(w) >= 4 and w not in ("service", "general", "appointment")]
-        score = sum(1 for k in keys if k in t or k.rstrip("s") in stems)
+        keys = [stem(w) for w in words(name) if w not in GENERIC and len(w) >= 2]
+        if not keys:
+            continue
+        scores = [_key_match(k, said, said_list, spoken) for k in keys]
+        if not any(scores) or (strong and min(scores) < 2.0):
+            continue
+        score = sum(scores) / len(keys) + 0.01 * sum(1 for x in scores if x)  # more matched words breaks a tie
         if score > best_score:
             best, best_score = name, score
     return best
