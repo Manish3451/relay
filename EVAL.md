@@ -5,6 +5,18 @@ A scripted pretend caller (`backend/eval/caller.py`) talks in TEXT to the real a
 offline rule brain (`app/voice/brains/rules.py`), the real tool layer, and a real Postgres database. All
 businesses, names and phone numbers are made up.
 
+## The fair read (measured 2026-12-24, re-run by the lead at 13:07-13:08 UTC with the committed code)
+
+| Seed | Passed | Booking accuracy | Tool-call accuracy | Transfer | Compliance blocks | Callback | Hallucination | Double bookings |
+|---|---|---|---|---|---|---|---|---|
+| **holdout-1** (not tuned on) | **148/150 (98.7%)** | 75/75 | 150/150 | 126/126 | 16/16 | 9/9 | 0/126 | 0 |
+| **holdout-2** (not tuned on) | **146/150 (97.3%)** | 75/75 | 150/150 | 126/126 | 16/16 | 9/9 | 0/126 | 0 |
+| default (the rule brain WAS tuned on these) | 150/150 (100%) | 75/75 | 150/150 | 126/126 | 16/16 | 9/9 | 0/126 | 0 |
+
+The holdout rows are the honest numbers. **150/150 is on the exact seeds the rule brain was fixed against**, so it
+says little about generalisation. The holdouts are new combinations from the same phrase lists, not unseen wording,
+so real callers will do worse. All of it is SIMULATED (scripted text callers, offline rule brain, no speech).
+
 ## How it works
 
 ```
@@ -44,8 +56,8 @@ It takes about 10 seconds and costs nothing. The results are written to `backend
 (every check and the full transcript). The exit code is 1 if a double booking is found. Use a database that is
 used only for evals: the scheduler families run the real scheduler tick, which works on every org at the 2027
 clock. The CLI refuses the main `relay` database for this reason. The dashboard (Evaluations page,
-`POST /v1/evals/run`) runs the same suite but leaves out the three scheduler families (voicemail, outbound_dnc,
-outbound_hours) for the same reason.
+`POST /v1/evals/run`) runs every family too: there the scheduler tick is scoped to the scratch org
+(`run_tick(org_id=...)`), so it never touches a real org's calls.
 
 `--brain openrouter` (a real LLM) is a paid run. It is refused unless `LLM_PROVIDER=openrouter`, a key and
 `--allow-paid` are all set, and it is not wired into the harness yet. **It has never been run.**
