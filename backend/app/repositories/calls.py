@@ -25,7 +25,8 @@ def summary_query(org_id: uuid.UUID) -> Select[Any]:
 
 def to_summary(row: Any) -> CallSummary:
     c, agent_name, contact_name, turns, tools, p95 = row
-    return CallSummary(id=c.id, number=c.number, agent_id=c.agent_id, agent_name=agent_name, direction=c.direction,
+    return CallSummary(id=c.id, number=c.number, agent_id=c.agent_id, agent_name=agent_name,
+                       agent_version=c.agent_version, direction=c.direction,
                        channel=c.channel, from_number=c.from_number, to_number=c.to_number, contact_id=c.contact_id,
                        contact_name=contact_name, status=c.status, state=c.state, outcome=c.outcome,
                        summary=c.summary, is_test=c.is_test, started_at=c.started_at, ended_at=c.ended_at,

@@ -16,6 +16,7 @@ class CallSummary(BaseModel):
     number: int
     agent_id: uuid.UUID | None
     agent_name: str | None
+    agent_version: int | None  # None = a test call on the draft
     direction: str
     channel: str
     from_number: str

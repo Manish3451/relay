@@ -94,7 +94,7 @@ Owner of each router in brackets: [core] backend core, [act] actions/scheduler, 
 
 ### Calls and traces [core reads; voice writes]
 - `GET /v1/calls?direction=&outcome=&agent_id=&q=&from=&to=&limit&offset` → `{"items": [CallSummary], "total"}`;
-  `CallSummary = {"id","number","agent_id","agent_name","direction","channel","from_number","to_number","contact_id","contact_name","status","state","outcome","summary","is_test","started_at","ended_at","duration_ms","turn_count","tool_count","p95_first_audio_ms"}`
+  `CallSummary = {"id","number","agent_id","agent_name","agent_version","direction","channel","from_number","to_number","contact_id","contact_name","status","state","outcome","summary","is_test","started_at","ended_at","duration_ms","turn_count","tool_count","p95_first_audio_ms"}`
 - `GET /v1/calls/{id}` → `CallDetail = CallSummary & {"turns": [Turn], "tool_runs": [ToolRun], "messages": [Message], "booking_ids": [id]}`;
   `Turn = {"idx","speaker","text","heard_text","state","at_ms","vad_ms","stt_ms","llm_ms","tool_ms","tts_ms","first_audio_ms","interrupted"}`;
   `ToolRun = {"id","turn_idx","tool","state","input","output","ok","error","ms","idempotency_key","created_at"}`;

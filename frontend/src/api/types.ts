@@ -228,6 +228,7 @@ export type CallSummary = {
   number: number;
   agent_id: Id | null;
   agent_name: string | null;
+  agent_version: number | null; // null = a test call on the draft
   direction: Direction;
   channel: Channel;
   from_number: string;
