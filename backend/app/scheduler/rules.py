@@ -100,8 +100,8 @@ async def expand_rules(session: AsyncSession, now: datetime | None = None) -> in
                     org_id=rule.org_id, agent_id=rule.agent_id, contact_id=contact_id, due_at=at, source="rule",
                     source_id=rule.id, purpose=purpose, status="scheduled", attempts=0, max_attempts=3,
                     backoff_minutes=[15, 60, 1440], dedupe_key=f"rule:{rule.id}:{at:%Y%m%dT%H%M}:{suffix}"[:128],
-                ).on_conflict_do_nothing(constraint="scheduled_once"))
-                created += result.rowcount or 0
+                ).on_conflict_do_nothing(constraint="scheduled_once").returning(ScheduledCall.id))
+                created += result.scalar_one_or_none() is not None
         rule.last_run_at = now
         upcoming = preview(rule.rrule, rule.time_zone, 1, now, rule.created_at)
         rule.next_run_at = upcoming[0] if upcoming else None

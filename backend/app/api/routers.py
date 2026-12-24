@@ -27,6 +27,20 @@ ROUTER_MODULES: list[str] = [
     "app.api.v1.integrations",
     "app.api.v1.webhooks",
     "app.api.v1.api_keys",
+    # evals
+    "app.api.v1.evals",
+    # actions + scheduler
+    "app.api.v1.calendar",
+    "app.api.v1.services",
+    "app.api.v1.resources",
+    "app.api.v1.bookings",
+    "app.api.v1.tools",
+    "app.api.v1.scheduled_calls",
+    "app.api.v1.call_rules",
+    "app.api.v1.campaigns",
+    "app.api.v1.outbound",
+    "app.api.v1.compliance",
+    "app.api.v1.scheduler",
     # keep LAST: /v1/calls/{call_id} would swallow fixed paths like /v1/calls/ringing listed above it
     "app.api.v1.calls",
 ]

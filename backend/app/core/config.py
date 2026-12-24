@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     google_calendar_token: SecretStr | None = None
     google_calendar_id: str = "primary"
     calcom_api_key: SecretStr | None = None
+    calcom_event_type_id: int | None = None  # the Cal.com event type bookings are created under
 
     sms_provider: Literal["log", "twilio"] = "log"
     email_provider: Literal["log", "resend"] = "log"

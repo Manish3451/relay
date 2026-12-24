@@ -12,8 +12,8 @@ from app.calendar.availability import fits_hours
 from app.calendar.hours import holiday_dates, spoken_label
 from app.core.errors import AppError
 from app.db.models import Call, ScheduledCall
-from app.schemas.agent_spec import Outcome
 from app.scheduler.compliance import check_outbound, contact_zone
+from app.schemas.agent_spec import Outcome
 from app.tools.common import emit
 from app.tools.env import ToolEnv
 from app.tools.registry import tool

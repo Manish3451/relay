@@ -17,7 +17,7 @@ from app.tools.views import booking_view, contact_view
 
 
 class FindContactArgs(BaseModel):
-    phone: str | None = Field(default=None, description="The caller's phone number; empty = the number they called from")
+    phone: str | None = Field(default=None, description="Caller phone; empty = the number they called from")
 
 
 class CreateContactArgs(BaseModel):

@@ -176,10 +176,11 @@ class CalendarService:
                 await self.s.flush()
         except IntegrityError as exc:
             name = _constraint(exc)
-            if name == "one_per_key":  # the same request raced itself: return the winner
-                first = await self.s.scalar(select(Booking).where(Booking.idempotency_key == booking.idempotency_key))
-                if first is not None:
-                    return BookResult(first, created=False)
+            # The same request raced itself (a retry while the first try was still running): whichever rule
+            # Postgres checked first, the winner carries our key, so return it instead of an error.
+            first = await self.s.scalar(select(Booking).where(Booking.idempotency_key == booking.idempotency_key))
+            if first is not None:
+                return BookResult(first, created=False)
             if name == "no_overlap":
                 raise AppError("slot_taken", "That time was just booked.", status=409) from exc
             raise

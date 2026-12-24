@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import uuid
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -63,12 +64,14 @@ class TickReport:
     campaigns_done: int = 0
 
 
-async def _expire_rings(now: datetime, report: TickReport) -> None:
+async def _expire_rings(now: datetime, report: TickReport, org_id: uuid.UUID | None = None) -> None:
     async with system_session() as s:
-        rows = (await s.execute(
-            select(CallAttempt, ScheduledCall).join(ScheduledCall, ScheduledCall.id == CallAttempt.scheduled_call_id)
-            .where(CallAttempt.result == "ringing", CallAttempt.ring_expires_at <= now)
-            .with_for_update(skip_locked=True, of=[CallAttempt, ScheduledCall]))).all()
+        query = (select(CallAttempt, ScheduledCall)
+                 .join(ScheduledCall, ScheduledCall.id == CallAttempt.scheduled_call_id)
+                 .where(CallAttempt.result == "ringing", CallAttempt.ring_expires_at <= now))
+        if org_id:
+            query = query.where(CallAttempt.org_id == org_id)
+        rows = (await s.execute(query.with_for_update(skip_locked=True, of=[CallAttempt, ScheduledCall]))).all()
         for attempt, sc in rows:
             attempt.result, attempt.reason, attempt.ended_at = "no_answer", "no answer", now
             report.expired_rings += 1
@@ -76,18 +79,20 @@ async def _expire_rings(now: datetime, report: TickReport) -> None:
             await sync_campaign_contact(s, sc)
 
 
-async def _claim(now: datetime, ring_lease: timedelta, report: TickReport, limit: int) -> list[DialRequest]:
+async def _claim(now: datetime, ring_lease: timedelta, report: TickReport, limit: int,
+                 org_id: uuid.UUID | None = None) -> list[DialRequest]:
     """Lock due rows, run the guard, and commit one attempt row per call that may be dialled."""
     to_dial: list[DialRequest] = []
     campaign_running = exists(select(Campaign.id).where(Campaign.id == ScheduledCall.source_id,
                                                         Campaign.status == "running"))
+    query = select(ScheduledCall).where(ScheduledCall.status.in_(("scheduled", "retrying")),
+                                        ScheduledCall.due_at <= now,
+                                        or_(ScheduledCall.source != "campaign", campaign_running))
+    if org_id:
+        query = query.where(ScheduledCall.org_id == org_id)
     async with system_session() as s:
-        due = list(await s.scalars(
-            select(ScheduledCall)
-            .where(ScheduledCall.status.in_(("scheduled", "retrying")), ScheduledCall.due_at <= now,
-                   or_(ScheduledCall.source != "campaign", campaign_running))
-            .order_by(ScheduledCall.due_at).limit(limit)
-            .with_for_update(skip_locked=True, of=ScheduledCall)))
+        due = list(await s.scalars(query.order_by(ScheduledCall.due_at).limit(limit)
+                                   .with_for_update(skip_locked=True, of=ScheduledCall)))
         for sc in due:
             report.claimed += 1
             contact = await s.get(Contact, sc.contact_id)
@@ -171,15 +176,16 @@ async def _push_calendar(port: CalendarPort, report: TickReport) -> None:
 
 
 async def run_tick(now: datetime | None = None, dialer: Dialer | None = None, calendar: CalendarPort | None = None,
-                   limit: int = CLAIM_LIMIT) -> TickReport:
+                   limit: int = CLAIM_LIMIT, org_id: uuid.UUID | None = None) -> TickReport:
+    """One tick. org_id limits rings and claims to one org (eval runs on a scratch org); None = every org."""
     now = now or datetime.now(UTC)
     settings = get_settings()
     dialer = dialer or build_dialer(settings)
     report = TickReport()
-    await _expire_rings(now, report)
+    await _expire_rings(now, report, org_id)
     async with system_session() as s:
         report.expanded_rules = await expand_rules(s, now)
-    requests = await _claim(now, timedelta(seconds=settings.ring_timeout_s), report, limit)
+    requests = await _claim(now, timedelta(seconds=settings.ring_timeout_s), report, limit, org_id)
     await _dial(dialer, requests, now, report)
     await _push_calendar(calendar or get_calendar(), report)
     report.webhooks_sent = await deliver_pending(now)

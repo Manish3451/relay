@@ -39,7 +39,8 @@ class FlowState(BaseModel):
 class Flow(BaseModel):
     states: list[FlowState]
     any_tools: list[ToolName] = Field(
-        default_factory=lambda: ["transfer_to_human", "search_knowledge", "schedule_callback", "end_call"])
+        default_factory=lambda: ["transfer_to_human", "take_message", "search_knowledge", "schedule_callback",
+                                 "end_call"])
 
     @model_validator(mode="after")
     def _starts_with_greet(self) -> Flow:
