@@ -529,5 +529,6 @@ export type EvalResult = {
   metrics: Record<string, unknown>;
 };
 export type EvalRunDetail = EvalRun & { results: EvalResult[] };
-export type EvalTranscriptLine = { speaker: string; text: string; state: string; tool?: string };
+// speaker: "agent" | "caller" | "tool" | "barge_in"; caller: which pretend caller ("a", "b" in two-caller scenarios)
+export type EvalTranscriptLine = { speaker: string; text: string; state?: string; tool?: string; caller?: string };
 export type EvalResultDetail = EvalResult & { transcript: EvalTranscriptLine[] };

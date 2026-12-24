@@ -1,4 +1,5 @@
 // How numbers, times and phones are written everywhere in the UI (one place, so pages agree).
+import type { CampaignWindow } from "../api/types";
 
 export function fmtMs(ms: number | null | undefined): string {
   if (ms == null) return "n/a";
@@ -95,4 +96,10 @@ export const TIME_ZONES: string[] =
 
 export function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+}
+
+/** {days: ["tue","wed"], start: "10:00", end: "17:00"} → "Tue, Wed, 10:00 to 17:00" */
+export function windowText(w: CampaignWindow): string {
+  const days = w.days.map((d) => d.charAt(0).toUpperCase() + d.slice(1)).join(", ");
+  return `${days || "no days"}, ${w.start} to ${w.end}`;
 }

@@ -149,7 +149,8 @@ Owner of each router in brackets: [core] backend core, [act] actions/scheduler, 
 - `POST /v1/evals/run` `{"families"?: [...], "brain"?: "rules"}` → `EvalRun` (runs in the background on a scratch org; `brain: "openrouter"` → 409 `paid_provider_off` unless allowed)
 - `GET /v1/evals` → `[EvalRun]`; `EvalRun = {"id","status","brain","scenario_count","passed_count","metrics","started_at","finished_at"}`;
   `metrics = {"task_completion","booking_accuracy","tool_call_accuracy","transfer_accuracy","compliance_blocks","callback_accuracy","interruption_recovery","double_bookings": int,"by_family": {family: {"passed","total"}}}` (rates 0..1)
-- `GET /v1/evals/{run_id}` → `EvalRun & {"results": [{"scenario_id","family","passed","failure_reason","metrics"}]}`; `GET /v1/evals/{run_id}/results/{scenario_id}` → `& {"transcript": [{"speaker","text","state","tool"?}]}`
+- `GET /v1/evals/{run_id}` → `EvalRun & {"results": [{"scenario_id","family","passed","failure_reason","metrics"}]}`; `GET /v1/evals/{run_id}/results/{scenario_id}` → `& {"transcript": [EvalLine]}`;
+  `EvalLine = {"speaker": "agent"|"caller"|"tool"|"barge_in", "text", "state"?, "tool"?, "caller"?}` (written by `eval/harness.py`)
 
 ## Module seams (Python)
 

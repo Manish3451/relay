@@ -1,5 +1,6 @@
 // The microphone, as a stream of 20 ms frames of 16 kHz 16-bit PCM (what the server's endpointer expects).
-import workletUrl from "./micWorklet.js?url";
+// The worklet is a plain file in public/audio/: the audio thread loads it by URL, outside the bundle.
+const WORKLET_URL = "/audio/mic-worklet.js";
 
 export type MicFrame = { pcm: ArrayBuffer; rms: number };
 
@@ -30,7 +31,7 @@ export class Mic {
       );
     }
     this.ctx = new AudioContext();
-    await this.ctx.audioWorklet.addModule(workletUrl);
+    await this.ctx.audioWorklet.addModule(WORKLET_URL);
     const source = this.ctx.createMediaStreamSource(this.stream);
     this.node = new AudioWorkletNode(this.ctx, "mic-frames");
     this.node.port.onmessage = (e: MessageEvent<MicFrame>) => onFrame(e.data);
