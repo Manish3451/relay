@@ -1,19 +1,16 @@
-# Project name
+# Relay (working name)
 
-**Problem:** (one sentence: who has what problem)
-**What it does:** (one sentence)
-**Demo:** (link once deployed)
+**Problem:** businesses miss phone calls, and voice bots that do answer often take wrong actions nobody checks.
+**What it does:** a platform where any business builds a phone agent that answers, books, looks up customers and
+hands over to a person, with every action checked by the backend and every turn traced.
+**Demo:** none yet. Milestone 0 is plan + mockups only.
 
-## How it works
-(simple diagram: frontend → backend → AI → result)
-
-## Run it locally
-```
-cp .env.example .env   # then put your keys in .env (never commit it)
-```
+## Where things are
+- `SCOPE.md`: the one core loop and what "done" means.
+- `docs/PLAN.md`: architecture, 8 modules, Earshot reuse, DB schema, API, auth model, build milestones.
+- `design/mockups/index.html`: clickable mockups of every page (open it in a browser). All data in them is made up.
+- `design/mockups/shots/`: PNG screenshots of each page.
+- `LEARN.md`: concepts and resources for this milestone.
 
 ## Results
-Eval score: x / 10 (see EVAL.md)
-
-## What broke and what I learned
--
+None yet. Every number in the docs is a target; every number in the mockups is sample data.
