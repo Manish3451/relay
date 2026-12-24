@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API overview | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: API overview. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="sample-bar"><div class="container">Mock-up. Every name, number, company and phone number on this page is made up.</div></div>
+<header class="slab"><div class="container">
+  <a class="wordmark" href="landing.html">Relay</a>
+  <nav aria-label="Main"><a href="features.html">Product</a><a href="use-cases.html">Use cases</a><a href="pricing.html">Pricing</a><a href="docs.html" aria-current="page">Docs</a></nav>
+  <span class="grow"></span>
+  <a class="signin" href="login.html">Log in</a>
+  <a class="btn btn--card" href="signup.html">Start free</a>
+</div></header>
+<main>
+
+<section class="container page-head"><h1>API overview</h1><p class="lead muted">Every dashboard action is an API call.</p></section>
+<section class="container section" style="padding-top:0"><div class="split" style="align-items:start">
+  <div style="display:grid;gap:var(--space-lg)">
+    <h2>Authentication</h2><p>Send <code class="mono">Authorization: Bearer rk_live_…</code>. Keys are stored as a hash and can be revoked in Settings.</p>
+    <h2>Idempotency</h2><p>Send <code class="mono">Idempotency-Key</code> on every POST. The same key twice returns the first result.</p>
+  </div>
+<pre class="code"><span class="c"># schedule a callback for Friday 10:00 in the contact’s time zone</span>
+curl -X POST https://api.relay.example/v1/scheduled-calls \
+  -H "Authorization: Bearer rk_live_xxx" \
+  -H "Idempotency-Key: 7f2c-callback-ana" \
+  -d '{"agent_id":"ag_front_desk",
+       "contact_id":"ct_2291",
+       "due_local":"2027-01-08T10:00",
+       "purpose":"confirm boiler visit"}'
+
+<span class="c"># 201</span>
+{"id":"sc_8812","status":"scheduled","due_at":"2027-01-08T15:00:00Z",
+ "compliance":{"consent":true,"dnc":false,"inside_hours":true}}</pre>
+</div></section>
+<section class="container section" style="padding-top:0">
+  <div class="section-head"><h2>Endpoints</h2></div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Method</th><th>Path</th><th>What it does</th></tr></thead><tbody><tr><td>GET POST</td><td><code class='mono'>/v1/agents</code></td><td>list and create agents</td></tr><tr><td>POST</td><td><code class='mono'>/v1/agents/{id}/publish</code></td><td>freeze a draft into a version</td></tr><tr><td>POST</td><td><code class='mono'>/v1/calls/outbound</code></td><td>the agent calls someone now</td></tr><tr><td>GET</td><td><code class='mono'>/v1/calls/{id}</code></td><td>transcript, tool runs, per-turn timing</td></tr><tr><td>GET POST</td><td><code class='mono'>/v1/scheduled-calls</code></td><td>one-off scheduled calls</td></tr><tr><td>GET POST</td><td><code class='mono'>/v1/campaigns</code></td><td>contact list, window, retries</td></tr><tr><td>GET</td><td><code class='mono'>/v1/calendar/availability</code></td><td>open slots for a service</td></tr><tr><td>GET POST</td><td><code class='mono'>/v1/bookings</code></td><td>bookings; refused if they overlap</td></tr><tr><td>GET POST</td><td><code class='mono'>/v1/contacts</code></td><td>the CRM, with consent and do-not-call</td></tr><tr><td>POST</td><td><code class='mono'>/v1/evals/run</code></td><td>run the scenario suite</td></tr></tbody></table></div>
+</section>
+<section class="container section" id="webhooks" style="padding-top:0"><div class="split" style="align-items:start">
+  <div class="section-head" style="margin:0"><h2>Webhooks</h2><p class="muted">Signed with your secret, retried three times, sent once per event.</p></div>
+<pre class="code">{"event":"booking.created","call_id":"cl_4821",
+ "booking":{"id":"bk_3310","starts_at":"2027-01-07T16:30:00-05:00",
+            "resource":"R. Okafor","service":"boiler check"},
+ "contact":{"name":"Dana Whitfield","phone":"+15550142277"}}</pre>
+</div></section>
+
+</main>
+<footer class="foot"><div class="container">
+  <div class="cols">
+    <div><a class="wordmark" href="landing.html">Relay</a><p class="small muted" style="margin-top:8px;max-width:30ch">Phone agents that answer, book, call back and hand over. Built as an engineering case study.</p></div>
+    <div><h2>Product</h2><ul><li><a href="features.html">How it works</a></li><li><a href="use-cases.html">Use cases</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+    <div><h2>Build</h2><ul><li><a href="docs.html">API overview</a></li><li><a href="docs.html#webhooks">Webhooks</a></li><li><a href="evals.html">Evaluations</a></li></ul></div>
+    <div><h2>Account</h2><ul><li><a href="signup.html">Sign up</a></li><li><a href="login.html">Log in</a></li><li><a href="forgot.html">Reset password</a></li></ul></div>
+    <div><h2>Mock-ups</h2><ul><li><a href="index.html">All pages</a></li><li><a href="agents.html">The app</a></li></ul></div>
+  </div>
+  <p class="legal">Relay is a working name. No customers, logos or results are shown because none exist yet.</p>
+</div></footer>
+</body>
+</html>

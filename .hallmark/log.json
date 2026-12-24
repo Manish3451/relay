@@ -1,0 +1,28 @@
+[
+ {
+  "shape": "Feature Stack + app screen",
+  "theme": "coral",
+  "axes": "light/grotesk-sans/warm",
+  "hero": "Corridor",
+  "nav": "slab",
+  "footer": "index columns",
+  "imagery": "product built",
+  "photos": [],
+  "entry": "landing.html",
+  "fingerprint": "relay-m0",
+  "sections": [
+   "hero",
+   "pinned call slip",
+   "rows",
+   "code split",
+   "faq",
+   "close band"
+  ],
+  "signature": "the call slip with per-turn stage waterfall and a pressed Booked",
+  "waived": [],
+  "prompt": "Relay generic voice agent platform mockups",
+  "scope": "page+app",
+  "date": "2026-12-24",
+  "mode": "build"
+ }
+]

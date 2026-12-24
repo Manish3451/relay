@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Relay works | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: How Relay works. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="sample-bar"><div class="container">Mock-up. Every name, number, company and phone number on this page is made up.</div></div>
+<header class="slab"><div class="container">
+  <a class="wordmark" href="landing.html">Relay</a>
+  <nav aria-label="Main"><a href="features.html" aria-current="page">Product</a><a href="use-cases.html">Use cases</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a></nav>
+  <span class="grow"></span>
+  <a class="signin" href="login.html">Log in</a>
+  <a class="btn btn--card" href="signup.html">Start free</a>
+</div></header>
+<main>
+
+<section class="container page-head"><h1>How a call moves through Relay</h1><p class="lead muted">Nine parts. The model proposes; code and the database decide.</p></section>
+<section class="container section" style="padding-top:0">
+<div class="cards3">
+  <div class="stock"><h2>Phone line</h2><p class="small">Twilio or a browser call become one audio stream. The rest never knows which.</p></div>
+  <div class="stock"><h2>Turn taking</h2><p class="small">Voice detection, a turn model and barge-in: talk over the agent and it stops.</p></div>
+  <div class="stock"><h2>Hearing</h2><p class="small">Speech to text with live partial words. Self-hosted by default.</p></div>
+  <div class="stock"><h2>The flow</h2><p class="small">A state machine you edit. Each state lists the tools it may use.</p></div>
+  <div class="stock"><h2>Tools</h2><p class="small">Calendar, CRM, transfer, callbacks, messages, webhooks. Every run logged.</p></div>
+  <div class="stock"><h2>Speaking</h2><p class="small">Sentence by sentence, cancelled the instant the caller talks.</p></div>
+  <div class="stock"><h2>Scheduler</h2><p class="small">One-off, recurring and campaign calls, retries, callbacks, quiet hours.</p></div>
+  <div class="stock"><h2>Records</h2><p class="small">Calls, turns, tool runs, bookings and contacts in Postgres, one org per business.</p></div>
+  <div class="stock"><h2>Dashboard</h2><p class="small">Build, watch live, read traces, run the scenario suite.</p></div>
+</div></section>
+<section class="section desk"><div class="container split">
+  <div class="section-head" style="margin:0"><h2>Where the second goes</h2><p class="muted">The budget for one turn, from the caller’s last word to the agent’s first sound. A target, not a measurement.</p></div>
+  <div class="stock slip">
+    <div class="waterfall">
+      <div class="row"><span>silence window</span><div class="lane"><span style="left:0;width:30%;background:var(--stage-vad)"></span></div><span class="fig">350 ms</span></div>
+      <div class="row"><span>hearing (starts early)</span><div class="lane"><span style="left:18%;width:14%;background:var(--stage-stt)"></span></div><span class="fig">150 ms</span></div>
+      <div class="row"><span>thinking, first sentence</span><div class="lane"><span style="left:32%;width:26%;background:var(--stage-llm)"></span></div><span class="fig">300 ms</span></div>
+      <div class="row"><span>speaking, first audio</span><div class="lane"><span style="left:58%;width:13%;background:var(--stage-tts)"></span></div><span class="fig">150 ms</span></div>
+      <div class="row"><b>target, 95% of turns</b><div class="lane"><span style="left:0;width:100%;background:transparent;border-right:2px solid var(--color-ink)"></span></div><b class="fig">1.2 s</b></div>
+    </div>
+  </div>
+</div></section>
+<section class="container section">
+  <div class="section-head"><h2>Swap any provider</h2></div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Part</th><th>Default (self-hosted)</th><th>With your key</th><th>Without a key</th></tr></thead><tbody><tr><td>Hearing</td><td>Maya Transcribe on a GPU</td><td>Deepgram</td><td>fake (for tests)</td></tr><tr><td>Speaking</td><td>Maya 2 on a GPU</td><td>ElevenLabs</td><td>fake (silence)</td></tr><tr><td>Phone line</td><td>browser call</td><td>Twilio</td><td>browser only</td></tr><tr><td>Calendar</td><td>built-in</td><td>Google Calendar, Cal.com</td><td>built-in</td></tr><tr><td>Messages</td><td>logged, not sent</td><td>Twilio SMS, email</td><td>logged, not sent</td></tr></tbody></table></div>
+</section>
+
+</main>
+<footer class="foot"><div class="container">
+  <div class="cols">
+    <div><a class="wordmark" href="landing.html">Relay</a><p class="small muted" style="margin-top:8px;max-width:30ch">Phone agents that answer, book, call back and hand over. Built as an engineering case study.</p></div>
+    <div><h2>Product</h2><ul><li><a href="features.html">How it works</a></li><li><a href="use-cases.html">Use cases</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+    <div><h2>Build</h2><ul><li><a href="docs.html">API overview</a></li><li><a href="docs.html#webhooks">Webhooks</a></li><li><a href="evals.html">Evaluations</a></li></ul></div>
+    <div><h2>Account</h2><ul><li><a href="signup.html">Sign up</a></li><li><a href="login.html">Log in</a></li><li><a href="forgot.html">Reset password</a></li></ul></div>
+    <div><h2>Mock-ups</h2><ul><li><a href="index.html">All pages</a></li><li><a href="agents.html">The app</a></li></ul></div>
+  </div>
+  <p class="legal">Relay is a working name. No customers, logos or results are shown because none exist yet.</p>
+</div></footer>
+</body>
+</html>

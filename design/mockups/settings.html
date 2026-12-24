@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: Settings. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="app">
+<aside class="rail" aria-label="App">
+  <div class="org"><a class="wordmark" href="agents.html">Relay</a><span class="tag">Northfield</span></div>
+  <div class="group"><h5>Build</h5><a href="agents.html"><span>Agents</span><span class="count">4</span></a><a href="knowledge.html"><span>Knowledge</span></a><a href="numbers.html"><span>Phone numbers</span></a></div><div class="group"><h5>Run</h5><a href="live.html"><span>Live calls</span><span class="count">3</span></a><a href="calls.html"><span>Calls</span></a><a href="scheduled.html"><span>Scheduled calls</span><span class="count">18</span></a><a href="campaigns.html"><span>Campaigns</span></a><a href="bookings.html"><span>Bookings</span></a><a href="contacts.html"><span>Contacts</span></a></div><div class="group"><h5>Measure</h5><a href="analytics.html"><span>Analytics</span></a><a href="evals.html"><span>Evaluations</span></a></div><div class="group"><h5>Set up</h5><a href="calendar.html"><span>Calendar</span></a><a href="integrations.html"><span>Integrations</span></a><a href="settings.html" aria-current="page"><span>Settings</span></a></div>
+  <span class="grow"></span>
+  <div class="me">Ana Ruiz, owner<br>Northfield Home Services</div>
+</aside>
+<div class="main">
+<header class="topbar">
+  <a class="btn btn--card btn--sm mob" href="index.html">Menu</a>
+  <nav class="crumbs" aria-label="Breadcrumb">Settings</nav>
+  <span class="grow"></span>
+  <label class="visually-hidden" for="q">Search</label><input id="q" class="input search" placeholder="Search calls, contacts, bookings">
+  <a class="btn btn--card btn--sm" href="agent-builder.html#test">Test call</a>
+</header>
+<main class="content">
+<p class="sample"><strong>Sample data.</strong> Every name, number, company and phone number on this page is made up.</p>
+
+<div class="head-row"><div><h1>Settings</h1><p>Team, keys, compliance and usage for Northfield Home Services.</p></div><div class="acts"></div></div>
+<nav class="tabs" aria-label="Settings sections"><a href="#team" aria-current="page">Team</a><a href="#keys">API keys</a><a href="#compliance">Compliance</a><a href="#usage">Billing and usage</a></nav>
+<div class="halves">
+  <section class="panelbox"><header><h2>Team</h2><a class="btn btn--card btn--sm" href="settings.html">Invite</a></header><div class="body"><div class="tablewrap"><table class="t"><thead><tr><th>Person</th><th>Role</th><th>Last seen</th></tr></thead><tbody><tr><td>Ana Ruiz</td><td>Owner</td><td>now</td></tr><tr><td>Sam Lund</td><td>Admin</td><td>today</td></tr><tr><td>Jo Pike</td><td>Member</td><td>Dec 22</td></tr><tr><td>Ravi Mehta</td><td>Viewer</td><td>invited</td></tr></tbody></table></div></div></section>
+  <section class="panelbox"><header><h2>API keys</h2><a class="btn btn--card btn--sm" href="settings.html">New key</a></header><div class="body"><div class="tablewrap"><table class="t"><thead><tr><th>Name</th><th>Key</th><th>Created</th><th></th></tr></thead><tbody><tr><td>Dispatch sync</td><td><span class='mono'>rk_live_…8f2a</span></td><td>Dec 10</td><td><a class="btn btn--danger btn--sm" href="settings.html">Revoke</a></td></tr><tr><td>Staging</td><td><span class='mono'>rk_test_…11c0</span></td><td>Dec 3</td><td><a class="btn btn--danger btn--sm" href="settings.html">Revoke</a></td></tr></tbody></table></div></div></section>
+  <section class="panelbox" id="compliance"><header><h2>Outbound compliance</h2></header><div class="body"><div class="formgrid">
+    <div class="field"><label for="ch">Calling hours, contact’s local time</label><input class="input" id="ch" value="Mon to Sat, 09:00 to 20:00"></div>
+    <div class="field"><label for="qh">Never on</label><input class="input" id="qh" value="Sundays, public holidays"></div>
+    <div class="field wide"><label for="dl">AI disclosure line (always said first)</label><input class="input" id="dl" value="This is an automated assistant for Northfield Home Services."></div>
+    <div class="field"><label for="cs">Require consent for outbound</label><select class="input" id="cs"><option>Yes, block if unknown</option></select></div>
+    <div class="field"><label for="dnc">Do-not-call list</label><input class="input" id="dnc" value="31 numbers"></div>
+  </div></div></section>
+  <section class="panelbox"><header><h2>Usage this month</h2><span id="usage" class="small muted">Plan: Build (sample)</span></header><div class="body"><div class="stats"><div><span class="k">Call minutes</span><span class="v">1,342</span></div><div><span class="k">GPU hours</span><span class="v">18.4</span></div><div><span class="k">LLM spend</span><span class="v">$6.12</span></div><div><span class="k">Spend cap</span><span class="v">$25</span></div></div><p class="hint">Calls stop and the owner is emailed when the cap is reached.</p></div></section>
+</div>
+
+</main>
+</div>
+</div>
+</body>
+</html>

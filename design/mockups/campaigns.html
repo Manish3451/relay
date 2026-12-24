@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaigns | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: Campaigns. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="app">
+<aside class="rail" aria-label="App">
+  <div class="org"><a class="wordmark" href="agents.html">Relay</a><span class="tag">Northfield</span></div>
+  <div class="group"><h5>Build</h5><a href="agents.html"><span>Agents</span><span class="count">4</span></a><a href="knowledge.html"><span>Knowledge</span></a><a href="numbers.html"><span>Phone numbers</span></a></div><div class="group"><h5>Run</h5><a href="live.html"><span>Live calls</span><span class="count">3</span></a><a href="calls.html"><span>Calls</span></a><a href="scheduled.html"><span>Scheduled calls</span><span class="count">18</span></a><a href="campaigns.html" aria-current="page"><span>Campaigns</span></a><a href="bookings.html"><span>Bookings</span></a><a href="contacts.html"><span>Contacts</span></a></div><div class="group"><h5>Measure</h5><a href="analytics.html"><span>Analytics</span></a><a href="evals.html"><span>Evaluations</span></a></div><div class="group"><h5>Set up</h5><a href="calendar.html"><span>Calendar</span></a><a href="integrations.html"><span>Integrations</span></a><a href="settings.html"><span>Settings</span></a></div>
+  <span class="grow"></span>
+  <div class="me">Ana Ruiz, owner<br>Northfield Home Services</div>
+</aside>
+<div class="main">
+<header class="topbar">
+  <a class="btn btn--card btn--sm mob" href="index.html">Menu</a>
+  <nav class="crumbs" aria-label="Breadcrumb">Campaigns</nav>
+  <span class="grow"></span>
+  <label class="visually-hidden" for="q">Search</label><input id="q" class="input search" placeholder="Search calls, contacts, bookings">
+  <a class="btn btn--card btn--sm" href="agent-builder.html#test">Test call</a>
+</header>
+<main class="content">
+<p class="sample"><strong>Sample data.</strong> Every name, number, company and phone number on this page is made up.</p>
+
+<div class="head-row"><div><h1>Campaigns</h1><p>Outbound calls to a list, inside a time window, with retries.</p></div><div class="acts"><a class="btn btn--ink" href="campaign-builder.html">New campaign</a></div></div>
+<div class="panelbox"><div class="tablewrap"><table class="t"><thead><tr><th>Campaign</th><th>Agent</th><th>Window</th><th class="fig">Contacts</th><th class="fig">Reached</th><th class="fig">Goal met</th><th class="fig">Blocked</th><th>Status</th></tr></thead><tbody><tr><td><a href="campaign-builder.html">Tomorrow’s reminders</a><span class="sub">recurring, every weekday 10:00</span></td><td>Reminder caller</td><td>10:00 to 12:00</td><td class="fig">14</td><td class="fig">12</td><td class="fig">11</td><td class="fig">0</td><td><span class="tag tag--live">Running</span></td></tr><tr><td><a href="campaign-builder.html">Spring tune-up</a><span class="sub">one time</span></td><td>Spring tune-up</td><td>Tue to Thu, 10:00 to 17:00</td><td class="fig">240</td><td class="fig">0</td><td class="fig">0</td><td class="fig">17</td><td><span class="tag tag--off">Draft</span></td></tr><tr><td><a href="campaign-builder.html">Missed-call callbacks</a><span class="sub">from calls that dropped</span></td><td>Front desk</td><td>within 15 min, in hours</td><td class="fig">9</td><td class="fig">7</td><td class="fig">5</td><td class="fig">1</td><td><span class="tag tag--live">Running</span></td></tr><tr><td><a href="campaign-builder.html">Winter boiler check</a><span class="sub">one time</span></td><td>Reminder caller</td><td>Mon to Fri, 9:00 to 18:00</td><td class="fig">310</td><td class="fig">228</td><td class="fig">96</td><td class="fig">22</td><td><span class="tag tag--ok">Finished</span></td></tr></tbody></table></div></div>
+
+</main>
+</div>
+</div>
+</body>
+</html>

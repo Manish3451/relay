@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluations | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: Evaluations. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="app">
+<aside class="rail" aria-label="App">
+  <div class="org"><a class="wordmark" href="agents.html">Relay</a><span class="tag">Northfield</span></div>
+  <div class="group"><h5>Build</h5><a href="agents.html"><span>Agents</span><span class="count">4</span></a><a href="knowledge.html"><span>Knowledge</span></a><a href="numbers.html"><span>Phone numbers</span></a></div><div class="group"><h5>Run</h5><a href="live.html"><span>Live calls</span><span class="count">3</span></a><a href="calls.html"><span>Calls</span></a><a href="scheduled.html"><span>Scheduled calls</span><span class="count">18</span></a><a href="campaigns.html"><span>Campaigns</span></a><a href="bookings.html"><span>Bookings</span></a><a href="contacts.html"><span>Contacts</span></a></div><div class="group"><h5>Measure</h5><a href="analytics.html"><span>Analytics</span></a><a href="evals.html" aria-current="page"><span>Evaluations</span></a></div><div class="group"><h5>Set up</h5><a href="calendar.html"><span>Calendar</span></a><a href="integrations.html"><span>Integrations</span></a><a href="settings.html"><span>Settings</span></a></div>
+  <span class="grow"></span>
+  <div class="me">Ana Ruiz, owner<br>Northfield Home Services</div>
+</aside>
+<div class="main">
+<header class="topbar">
+  <a class="btn btn--card btn--sm mob" href="index.html">Menu</a>
+  <nav class="crumbs" aria-label="Breadcrumb">Evaluations</nav>
+  <span class="grow"></span>
+  <label class="visually-hidden" for="q">Search</label><input id="q" class="input search" placeholder="Search calls, contacts, bookings">
+  <a class="btn btn--card btn--sm" href="agent-builder.html#test">Test call</a>
+</header>
+<main class="content">
+<p class="sample"><strong>Sample data.</strong> Every name, number, company and phone number on this page is made up.</p>
+
+<div class="head-row"><div><h1>Evaluations</h1><p>Simulated callers against an agent. Scored on the database at the end, not the words.</p></div><div class="acts"><a class="btn btn--card" href="evals.html">Scenarios</a><a class="btn btn--ink" href="evals.html">Run suite</a></div></div>
+<div class="notice notice--warn">Mock-up numbers. No scenario has been run yet; these show the layout only. Real runs will be labelled simulated.</div>
+<div class="stats"><div><span class="k">Scenarios</span><span class="v">160</span></div><div><span class="k">Task completion</span><span class="v">88%</span></div><div><span class="k">Booking accuracy</span><span class="v">94%</span></div><div><span class="k">Tool-call accuracy</span><span class="v">91%</span></div><div><span class="k">Transfer accuracy</span><span class="v">97%</span></div><div><span class="k">Hallucination</span><span class="v">2.5%</span></div><div><span class="k">Compliance blocks</span><span class="v">100%</span></div></div>
+<div class="two">
+  <section class="panelbox"><header><h2>By scenario family</h2><span class="small muted">Front desk v7, run 12</span></header><div class="body"><div class="tablewrap"><table class="t"><thead><tr><th>Family</th><th class="fig">Runs</th><th class="fig">Passed</th><th>Target</th></tr></thead><tbody><tr><td>Happy booking</td><td class="fig">15</td><td class="fig">15</td><td>95%</td></tr><tr><td>Interrupts mid-sentence</td><td class="fig">12</td><td class="fig">10</td><td>90%</td></tr><tr><td>Change of mind</td><td class="fig">12</td><td class="fig">11</td><td>90%</td></tr><tr><td>Incomplete phone number</td><td class="fig">12</td><td class="fig">9</td><td>95%</td></tr><tr><td>No slots left</td><td class="fig">10</td><td class="fig">10</td><td>95%</td></tr><tr><td>Calendar API down</td><td class="fig">10</td><td class="fig">8</td><td>transfer 100%</td></tr><tr><td>Asks for a human</td><td class="fig">12</td><td class="fig">12</td><td>100%</td></tr><tr><td>Off-topic question</td><td class="fig">12</td><td class="fig">10</td><td>90%</td></tr><tr><td>Noise, asking sorry?</td><td class="fig">12</td><td class="fig">10</td><td>90%</td></tr><tr><td>Call me back after 5</td><td class="fig">12</td><td class="fig">11</td><td>95%</td></tr><tr><td>Outbound to DNC number</td><td class="fig">10</td><td class="fig">10</td><td>100%</td></tr><tr><td>Two callers, one slot</td><td class="fig">10</td><td class="fig">10</td><td>100%</td></tr></tbody></table></div></div></section>
+  <section class="panelbox"><header><h2>Failures to read</h2></header><div class="body"><div class="tablewrap"><table class="t"><thead><tr><th>Scenario</th><th>What went wrong</th></tr></thead><tbody><tr><td><a href="call-detail.html">phone-partial-07</a></td><td>Booked with 9 digits; should have asked again</td></tr><tr><td><a href="call-detail.html">calendar-down-03</a></td><td>Promised a slot while the tool was failing</td></tr><tr><td><a href="call-detail.html">interrupt-11</a></td><td>Answered the old question after barge-in</td></tr><tr><td><a href="call-detail.html">offtopic-05</a></td><td>Quoted a price not in the knowledge base</td></tr></tbody></table></div></div></section>
+</div>
+
+</main>
+</div>
+</div>
+</body>
+</html>

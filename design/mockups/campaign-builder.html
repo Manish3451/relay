@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign builder | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: Campaign builder. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="app">
+<aside class="rail" aria-label="App">
+  <div class="org"><a class="wordmark" href="agents.html">Relay</a><span class="tag">Northfield</span></div>
+  <div class="group"><h5>Build</h5><a href="agents.html"><span>Agents</span><span class="count">4</span></a><a href="knowledge.html"><span>Knowledge</span></a><a href="numbers.html"><span>Phone numbers</span></a></div><div class="group"><h5>Run</h5><a href="live.html"><span>Live calls</span><span class="count">3</span></a><a href="calls.html"><span>Calls</span></a><a href="scheduled.html"><span>Scheduled calls</span><span class="count">18</span></a><a href="campaigns.html" aria-current="page"><span>Campaigns</span></a><a href="bookings.html"><span>Bookings</span></a><a href="contacts.html"><span>Contacts</span></a></div><div class="group"><h5>Measure</h5><a href="analytics.html"><span>Analytics</span></a><a href="evals.html"><span>Evaluations</span></a></div><div class="group"><h5>Set up</h5><a href="calendar.html"><span>Calendar</span></a><a href="integrations.html"><span>Integrations</span></a><a href="settings.html"><span>Settings</span></a></div>
+  <span class="grow"></span>
+  <div class="me">Ana Ruiz, owner<br>Northfield Home Services</div>
+</aside>
+<div class="main">
+<header class="topbar">
+  <a class="btn btn--card btn--sm mob" href="index.html">Menu</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="campaigns.html">Campaigns</a> / Spring tune-up</nav>
+  <span class="grow"></span>
+  <label class="visually-hidden" for="q">Search</label><input id="q" class="input search" placeholder="Search calls, contacts, bookings">
+  <a class="btn btn--card btn--sm" href="agent-builder.html#test">Test call</a>
+</header>
+<main class="content">
+<p class="sample"><strong>Sample data.</strong> Every name, number, company and phone number on this page is made up.</p>
+
+<div class="head-row"><div><h1>Spring tune-up</h1><p>Draft. 240 contacts, 17 will be skipped by the compliance guard.</p></div><div class="acts"><a class="btn btn--card" href="campaign-builder.html">Save draft</a><a class="btn btn--ink" href="scheduled.html">Schedule 223 calls</a></div></div>
+<div class="two">
+  <div style="display:grid;gap:var(--space-lg)">
+    <section class="panelbox"><header><h2>Who to call</h2></header><div class="body"><div class="formgrid"><div class="field"><label for="c1">Contact list</label><select class="input" id="c1"><option>Boiler customers, serviced 2025 (240)</option></select></div><div class="field"><label for="c2">Agent</label><select class="input" id="c2"><option>Spring tune-up (draft v1)</option><option>Reminder caller</option></select></div><div class="field wide"><label for="c3">Goal</label><input class="input" id="c3" value="Book a spring tune-up visit, or record not interested"></div></div></div></section>
+    <section class="panelbox"><header><h2>When</h2></header><div class="body"><div class="formgrid"><div class="field"><label for="w1">Days</label><select class="input" id="w1"><option>Tue, Wed, Thu</option></select></div><div class="field"><label for="w2">Window, contact’s local time</label><select class="input" id="w2"><option>10:00 to 17:00</option></select></div><div class="field"><label for="w3">Start</label><input class="input" id="w3" value="Tue 12 Jan 2027"></div><div class="field"><label for="w4">Calls at once</label><input class="input" id="w4" value="3"></div></div></div></section>
+    <section class="panelbox"><header><h2>Retries</h2></header><div class="body"><div class="formgrid"><div class="field"><label for="r1">Tries per contact</label><select class="input" id="r1"><option>3</option></select></div><div class="field"><label for="r2">Wait between tries</label><select class="input" id="r2"><option>2 h, then next day</option></select></div><div class="field"><label for="r3">On voicemail</label><select class="input" id="r3"><option>Leave a short message, no retry</option></select></div><div class="field"><label for="r4">On busy</label><select class="input" id="r4"><option>Retry in 15 min</option></select></div></div></div></section>
+  </div>
+  <div style="display:grid;gap:var(--space-lg)">
+    <section class="panelbox"><header><h2>Compliance guard</h2></header><div class="body"><div class="tablewrap"><table class="t"><thead><tr><th>Check</th><th class="fig">Skipped</th></tr></thead><tbody><tr><td>Do-not-call list</td><td class="fig">6</td></tr><tr><td>No outbound consent</td><td class="fig">9</td></tr><tr><td>Number invalid</td><td class="fig">2</td></tr><tr><td>Outside calling hours</td><td class="fig">waits, not skipped</td></tr></tbody></table></div><p class="hint">Every call opens with: “This is an automated assistant calling for Northfield Home Services.”</p></div></section>
+    <section class="panelbox"><header><h2>Preview</h2></header><div class="body"><div class="transcript"><div class="line agent"><span class="ts">0:00</span><span class="who">Agent</span><p>Hi, this is an automated assistant calling for Northfield Home Services. Is this Dana?</p></div><div class="line agent"><span class="ts">0:04</span><span class="who">Agent</span><p>Your boiler was serviced last spring. Would you like to book this year’s tune-up?</p></div></div></div></section>
+  </div>
+</div>
+
+</main>
+</div>
+</div>
+</body>
+</html>

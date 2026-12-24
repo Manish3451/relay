@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calls | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: Calls. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="app">
+<aside class="rail" aria-label="App">
+  <div class="org"><a class="wordmark" href="agents.html">Relay</a><span class="tag">Northfield</span></div>
+  <div class="group"><h5>Build</h5><a href="agents.html"><span>Agents</span><span class="count">4</span></a><a href="knowledge.html"><span>Knowledge</span></a><a href="numbers.html"><span>Phone numbers</span></a></div><div class="group"><h5>Run</h5><a href="live.html"><span>Live calls</span><span class="count">3</span></a><a href="calls.html" aria-current="page"><span>Calls</span></a><a href="scheduled.html"><span>Scheduled calls</span><span class="count">18</span></a><a href="campaigns.html"><span>Campaigns</span></a><a href="bookings.html"><span>Bookings</span></a><a href="contacts.html"><span>Contacts</span></a></div><div class="group"><h5>Measure</h5><a href="analytics.html"><span>Analytics</span></a><a href="evals.html"><span>Evaluations</span></a></div><div class="group"><h5>Set up</h5><a href="calendar.html"><span>Calendar</span></a><a href="integrations.html"><span>Integrations</span></a><a href="settings.html"><span>Settings</span></a></div>
+  <span class="grow"></span>
+  <div class="me">Ana Ruiz, owner<br>Northfield Home Services</div>
+</aside>
+<div class="main">
+<header class="topbar">
+  <a class="btn btn--card btn--sm mob" href="index.html">Menu</a>
+  <nav class="crumbs" aria-label="Breadcrumb">Calls</nav>
+  <span class="grow"></span>
+  <label class="visually-hidden" for="q">Search</label><input id="q" class="input search" placeholder="Search calls, contacts, bookings">
+  <a class="btn btn--card btn--sm" href="agent-builder.html#test">Test call</a>
+</header>
+<main class="content">
+<p class="sample"><strong>Sample data.</strong> Every name, number, company and phone number on this page is made up.</p>
+
+<div class="head-row"><div><h1>Calls</h1><p>Every call, inbound and outbound, with its outcome.</p></div><div class="acts"><div class="groove"><a href="calls.html" aria-current="page">All</a><a href="calls.html">Inbound</a><a href="calls.html">Outbound</a><a href="calls.html">Needs review</a></div></div></div>
+<div class="panelbox"><div class="tablewrap"><table class="t"><thead><tr><th>Call</th><th>Agent</th><th>Direction</th><th>Started</th><th class="fig">Length</th><th>Outcome</th><th class="fig">Tools</th><th class="fig">P95 turn</th></tr></thead><tbody><tr><td><a href="call-detail.html">Dana Whitfield</a><span class="sub">+1 555 014 2277</span></td><td>Front desk</td><td>Inbound</td><td>Today 10:42</td><td class="fig">2:14</td><td><span class="tag tag--ok">Booked</span></td><td class="fig">4</td><td class="fig">1.06 s</td></tr><tr><td><a href="call-detail.html">Marcus Bell</a><span class="sub">+1 555 018 9034</span></td><td>Reminder caller</td><td>Outbound</td><td>Today 10:30</td><td class="fig">0:48</td><td><span class="tag tag--ok">Confirmed</span></td><td class="fig">2</td><td class="fig">0.94 s</td></tr><tr><td><a href="call-detail.html">+1 555 011 3360</a><span class="sub">unknown caller</span></td><td>After-hours</td><td>Inbound</td><td>Today 09:12</td><td class="fig">3:05</td><td><span class="tag tag--warn">Transferred</span></td><td class="fig">3</td><td class="fig">1.21 s</td></tr><tr><td><a href="call-detail.html">Priya Natarajan</a><span class="sub">+1 555 016 7720</span></td><td>Front desk</td><td>Inbound</td><td>Today 08:55</td><td class="fig">1:31</td><td><span class="tag">Callback set</span></td><td class="fig">3</td><td class="fig">1.02 s</td></tr><tr><td><a href="call-detail.html">Tom Alvarez</a><span class="sub">+1 555 012 4418</span></td><td>Reminder caller</td><td>Outbound</td><td>Yesterday 17:20</td><td class="fig">0:00</td><td><span class="tag tag--off">No answer</span></td><td class="fig">0</td><td class="fig">n/a</td></tr><tr><td><a href="call-detail.html">Lena Brooks</a><span class="sub">+1 555 019 0051</span></td><td>Front desk</td><td>Inbound</td><td>Yesterday 16:02</td><td class="fig">2:40</td><td><span class="tag tag--bad">Tool failed</span></td><td class="fig">5</td><td class="fig">1.48 s</td></tr></tbody></table></div></div>
+
+</main>
+</div>
+</div>
+</body>
+</html>

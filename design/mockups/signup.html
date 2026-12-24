@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: Sign up. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="sample-bar"><div class="container">Mock-up. Every name, number, company and phone number on this page is made up.</div></div>
+<main class="auth"><div class="left desk"><a class="wordmark" href="landing.html">Relay</a><div style="max-width:520px"><article class="slip stock" aria-label="A sample call slip">
+  <div class="slip-head"><b>Call 4821</b><span class="small muted">Inbound, Front desk agent, 2 min 14 s</span></div>
+  <div class="turn"><span class="who">Agent</span><p>Hi, this is the automated assistant for Northfield Home Services. How can I help?</p></div>
+  <div class="turn"><span class="who">Caller</span><p>Can someone fix my boiler Thursday afternoon?</p><div class="wf" role="img" aria-label="caller stops to first audio 540 ms"><span class="vad" style="width:27.1%"></span><span class="stt" style="width:11.4%"></span></div></div>
+  <div class="turn"><span class="who">Tool</span><p class="tool">check_availability(service=boiler, day=Thu, after=13:00) gave 3 slots, 212 ms</p></div>
+  <div class="turn"><span class="who">Agent</span><p>I have 2 pm or 4:30 on Thursday. Which suits you?</p><div class="wf" role="img" aria-label="caller stops to first audio 1172 ms"><span class="vad" style="width:25.7%"></span><span class="stt" style="width:10.7%"></span><span class="tool" style="width:15.1%"></span><span class="llm" style="width:22.1%"></span><span class="tts" style="width:10.0%"></span></div></div>
+  <div class="turn"><span class="who">Caller</span><p>Four thirty. My number is 555 0142… sorry, 555 014 2277.</p><div class="wf" role="img" aria-label="caller stops to first audio 570 ms"><span class="vad" style="width:28.6%"></span><span class="stt" style="width:12.1%"></span></div></div>
+  <div class="turn"><span class="who">Tool</span><p class="tool">book_slot(slot=Thu 16:30, tech=R. Okafor) booked, key a91f…, 48 ms</p></div>
+  <div class="turn"><span class="who">Agent</span><p>Done: Thursday at 4:30. I’ll text you a confirmation.</p><div class="wf" role="img" aria-label="caller stops to first audio 948 ms"><span class="vad" style="width:25.0%"></span><span class="stt" style="width:10.0%"></span><span class="tool" style="width:3.4%"></span><span class="llm" style="width:20.0%"></span><span class="tts" style="width:9.3%"></span></div></div>
+  <div class="wf-legend"><span><i style="background:var(--stage-vad)"></i>silence</span><span><i style="background:var(--stage-stt)"></i>hearing</span><span><i style="background:var(--stage-tool)"></i>tool</span><span><i style="background:var(--stage-llm)"></i>thinking</span><span><i style="background:var(--stage-tts)"></i>speaking</span></div>
+  <span class="pressed">Booked</span>
+</article></div><p class="small muted">Mock-up. Every name, number, company and phone number on this page is made up.</p></div><div class="formcol"><form action="onboarding.html">
+  <h1>Create your account</h1><p class="muted small">Free to build and test. No card.</p>
+  <a class="btn btn--card" href="onboarding.html">Continue with Google</a>
+  <div class="or">or</div>
+  <div class="field"><label for="n">Your name</label><input class="input" id="n" autocomplete="name"></div>
+  <div class="field"><label for="e">Work email</label><input class="input" id="e" type="email" autocomplete="email"></div>
+  <div class="field"><label for="p">Password</label><input class="input" id="p" type="password" autocomplete="new-password"><span class="hint">At least 10 characters.</span></div>
+  <button class="btn btn--ink" type="submit">Create account</button>
+  <p class="small muted">Have an account? <a href="login.html">Log in</a></p>
+</form></div></main>
+</body>
+</html>

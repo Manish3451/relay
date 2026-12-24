@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your workspace | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: Set up your workspace. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="app">
+<aside class="rail" aria-label="App">
+  <div class="org"><a class="wordmark" href="agents.html">Relay</a><span class="tag">Northfield</span></div>
+  <div class="group"><h5>Build</h5><a href="agents.html"><span>Agents</span><span class="count">4</span></a><a href="knowledge.html"><span>Knowledge</span></a><a href="numbers.html"><span>Phone numbers</span></a></div><div class="group"><h5>Run</h5><a href="live.html"><span>Live calls</span><span class="count">3</span></a><a href="calls.html"><span>Calls</span></a><a href="scheduled.html"><span>Scheduled calls</span><span class="count">18</span></a><a href="campaigns.html"><span>Campaigns</span></a><a href="bookings.html"><span>Bookings</span></a><a href="contacts.html"><span>Contacts</span></a></div><div class="group"><h5>Measure</h5><a href="analytics.html"><span>Analytics</span></a><a href="evals.html"><span>Evaluations</span></a></div><div class="group"><h5>Set up</h5><a href="calendar.html"><span>Calendar</span></a><a href="integrations.html"><span>Integrations</span></a><a href="settings.html"><span>Settings</span></a></div>
+  <span class="grow"></span>
+  <div class="me">Ana Ruiz, owner<br>Northfield Home Services</div>
+</aside>
+<div class="main">
+<header class="topbar">
+  <a class="btn btn--card btn--sm mob" href="index.html">Menu</a>
+  <nav class="crumbs" aria-label="Breadcrumb">Set up</nav>
+  <span class="grow"></span>
+  <label class="visually-hidden" for="q">Search</label><input id="q" class="input search" placeholder="Search calls, contacts, bookings">
+  <a class="btn btn--card btn--sm" href="agent-builder.html#test">Test call</a>
+</header>
+<main class="content">
+<p class="sample"><strong>Sample data.</strong> Every name, number, company and phone number on this page is made up.</p>
+
+<div class="head-row"><div><h1>Set up your workspace</h1><p>Four steps. You can change everything later.</p></div><div class="acts"></div></div>
+<div class="steps"><span>1 Organisation</span><span aria-current="step">2 First agent</span><span>3 Voice</span><span>4 Test call</span></div>
+<div class="two">
+  <section class="panelbox"><header><h2>Pick a template</h2></header><div class="body"><div class="tpl">
+    <label><input type="radio" name="t" checked> <b>Booking front desk</b><span class="muted">Answers, finds the caller, books, confirms.</span></label>
+    <label><input type="radio" name="t"> <b>Reminder caller</b><span class="muted">Calls out the day before, confirms or moves.</span></label>
+    <label><input type="radio" name="t"> <b>Callback and follow-up</b><span class="muted">Calls people back at the time they asked.</span></label>
+    <label><input type="radio" name="t"> <b>After-hours line</b><span class="muted">Takes a message, books the next morning.</span></label>
+    <label><input type="radio" name="t"> <b>Blank</b><span class="muted">One state, no tools. Build your own.</span></label>
+  </div>
+  <div class="formgrid"><div class="field"><label for="an">Agent name</label><input class="input" id="an" value="Front desk"></div>
+  <div class="field"><label for="bz">Business type</label><select class="input" id="bz"><option>Home services</option><option>Clinic</option><option>Salon</option><option>Logistics</option><option>Other</option></select></div></div>
+  <div style="display:flex;gap:8px"><a class="btn btn--card" href="onboarding.html">Back</a><a class="btn btn--ink" href="agent-builder.html">Create agent</a></div></div></section>
+  <section class="panelbox"><header><h2>Your organisation</h2></header><div class="body"><dl class="kv"><dt>Name</dt><dd>Northfield Home Services</dd><dt>Time zone</dt><dd>America/New_York</dd><dt>Hours</dt><dd>Mon to Fri, 8:00 to 18:00</dd><dt>Your role</dt><dd>Owner</dd></dl><p class="hint">Every record is kept to this organisation by row level security.</p></div></section>
+</div>
+
+</main>
+</div>
+</div>
+</body>
+</html>

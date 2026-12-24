@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone agents that do the work | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: Phone agents that do the work. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="sample-bar"><div class="container">Mock-up. Every name, number, company and phone number on this page is made up.</div></div>
+<header class="slab"><div class="container">
+  <a class="wordmark" href="landing.html">Relay</a>
+  <nav aria-label="Main"><a href="features.html">Product</a><a href="use-cases.html">Use cases</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a></nav>
+  <span class="grow"></span>
+  <a class="signin" href="login.html">Log in</a>
+  <a class="btn btn--card" href="signup.html">Start free</a>
+</div></header>
+<main>
+
+<section class="corridor"><div class="inner">
+  <h1>Phone agents that do the work</h1>
+  <p class="lead">They answer, book, call back. Every action is checked.</p>
+  <div class="actions"><a class="btn btn--ink" href="signup.html">Start free</a><a href="call-detail.html">Read a call trace</a></div>
+</div></section>
+
+<section class="section desk"><div class="container pinned">
+  <div class="hold"><article class="slip stock" aria-label="A sample call slip">
+  <div class="slip-head"><b>Call 4821</b><span class="small muted">Inbound, Front desk agent, 2 min 14 s</span></div>
+  <div class="turn"><span class="who">Agent</span><p>Hi, this is the automated assistant for Northfield Home Services. How can I help?</p></div>
+  <div class="turn"><span class="who">Caller</span><p>Can someone fix my boiler Thursday afternoon?</p><div class="wf" role="img" aria-label="caller stops to first audio 540 ms"><span class="vad" style="width:27.1%"></span><span class="stt" style="width:11.4%"></span></div></div>
+  <div class="turn"><span class="who">Tool</span><p class="tool">check_availability(service=boiler, day=Thu, after=13:00) gave 3 slots, 212 ms</p></div>
+  <div class="turn"><span class="who">Agent</span><p>I have 2 pm or 4:30 on Thursday. Which suits you?</p><div class="wf" role="img" aria-label="caller stops to first audio 1172 ms"><span class="vad" style="width:25.7%"></span><span class="stt" style="width:10.7%"></span><span class="tool" style="width:15.1%"></span><span class="llm" style="width:22.1%"></span><span class="tts" style="width:10.0%"></span></div></div>
+  <div class="turn"><span class="who">Caller</span><p>Four thirty. My number is 555 0142… sorry, 555 014 2277.</p><div class="wf" role="img" aria-label="caller stops to first audio 570 ms"><span class="vad" style="width:28.6%"></span><span class="stt" style="width:12.1%"></span></div></div>
+  <div class="turn"><span class="who">Tool</span><p class="tool">book_slot(slot=Thu 16:30, tech=R. Okafor) booked, key a91f…, 48 ms</p></div>
+  <div class="turn"><span class="who">Agent</span><p>Done: Thursday at 4:30. I’ll text you a confirmation.</p><div class="wf" role="img" aria-label="caller stops to first audio 948 ms"><span class="vad" style="width:25.0%"></span><span class="stt" style="width:10.0%"></span><span class="tool" style="width:3.4%"></span><span class="llm" style="width:20.0%"></span><span class="tts" style="width:9.3%"></span></div></div>
+  <div class="wf-legend"><span><i style="background:var(--stage-vad)"></i>silence</span><span><i style="background:var(--stage-stt)"></i>hearing</span><span><i style="background:var(--stage-tool)"></i>tool</span><span><i style="background:var(--stage-llm)"></i>thinking</span><span><i style="background:var(--stage-tts)"></i>speaking</span></div>
+  <span class="pressed">Booked</span>
+</article></div>
+  <div class="panels">
+    <div class="panel"><span class="n">1</span><h2>It hears when you stop</h2><p>A turn model decides you are done. Hearing starts before the pause ends.</p></div>
+    <div class="panel"><span class="n">2</span><h2>It may only do what the step allows</h2><p>The agent follows a flow you write: greet, identify, collect, confirm, act. Each step opens its own set of tools.</p></div>
+    <div class="panel"><span class="n">3</span><h2>The database has the last word</h2><p>Two callers, one slot: the second booking is refused. Retries never book twice.</p></div>
+    <div class="panel"><span class="n">4</span><h2>It follows up on its own</h2><p>A text after the call, a callback at five, a reminder the day before.</p></div>
+  </div>
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="section-head"><h2>What an agent can do</h2></div>
+  <div class="rows">
+    <div><h3>Answer and book</h3><p>Check, book, move or cancel, on the built-in calendar or yours.</p></div>
+    <div><h3>Call out</h3><p>Reminders, callbacks and campaigns, in each contact’s time zone.</p></div>
+    <div><h3>Know the caller</h3><p>Find or create them; update the record after.</p></div>
+    <div><h3>Hand over</h3><p>To a person when asked, or when a system is down.</p></div>
+    <div><h3>Tell your systems</h3><p>Webhooks, texts, emails, and a follow-up call when needed.</p></div>
+  </div>
+</div></section>
+
+<section class="section" style="padding-top:0"><div class="container split">
+  <div class="section-head" style="margin:0"><h2>An agent is a readable file</h2><p class="muted">Prompt, flow, tools and voice in one object.</p></div>
+<pre class="code">{
+  "name": "Front desk",
+  "voice": { "tts": "maya2", "stt": "maya-transcribe" },
+  "flow": ["greet", "identify", "collect", "confirm", "act", "close"],
+  "tools": {
+    "collect": ["check_availability"],
+    "act":     ["book_slot", "send_confirmation"],
+    "any":     ["transfer_to_human", "schedule_callback"]
+  },
+  "after_call": ["update_crm", "webhook", "follow_up_if_missed"]
+}</pre>
+</div></section>
+
+<section class="section" style="padding-top:0"><div class="container">
+  <div class="section-head"><h2>Questions</h2></div>
+  <div class="rows">
+    <details><summary>Which voices and models does it use?</summary><p>By default our own speech models on a rented GPU. Deepgram, ElevenLabs and Twilio switch on when you add a key.</p></details>
+    <details><summary>Can it double-book?</summary><p>No. Bookings are checked by a database rule, not by the AI.</p></details>
+  </div>
+</div></section>
+
+<section class="board close"><div class="container"><h2>Build your first agent</h2><a class="btn btn--card" href="signup.html">Start free</a></div></section>
+
+</main>
+<footer class="foot"><div class="container">
+  <div class="cols">
+    <div><a class="wordmark" href="landing.html">Relay</a><p class="small muted" style="margin-top:8px;max-width:30ch">Phone agents that answer, book, call back and hand over. Built as an engineering case study.</p></div>
+    <div><h2>Product</h2><ul><li><a href="features.html">How it works</a></li><li><a href="use-cases.html">Use cases</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+    <div><h2>Build</h2><ul><li><a href="docs.html">API overview</a></li><li><a href="docs.html#webhooks">Webhooks</a></li><li><a href="evals.html">Evaluations</a></li></ul></div>
+    <div><h2>Account</h2><ul><li><a href="signup.html">Sign up</a></li><li><a href="login.html">Log in</a></li><li><a href="forgot.html">Reset password</a></li></ul></div>
+    <div><h2>Mock-ups</h2><ul><li><a href="index.html">All pages</a></li><li><a href="agents.html">The app</a></li></ul></div>
+  </div>
+  <p class="legal">Relay is a working name. No customers, logos or results are shown because none exist yet.</p>
+</div></footer>
+</body>
+</html>

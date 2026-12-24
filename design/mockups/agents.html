@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents | Relay mock-up</title>
+<meta name="description" content="Relay mock-up: Agents. Sample data only.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="app">
+<aside class="rail" aria-label="App">
+  <div class="org"><a class="wordmark" href="agents.html">Relay</a><span class="tag">Northfield</span></div>
+  <div class="group"><h5>Build</h5><a href="agents.html" aria-current="page"><span>Agents</span><span class="count">4</span></a><a href="knowledge.html"><span>Knowledge</span></a><a href="numbers.html"><span>Phone numbers</span></a></div><div class="group"><h5>Run</h5><a href="live.html"><span>Live calls</span><span class="count">3</span></a><a href="calls.html"><span>Calls</span></a><a href="scheduled.html"><span>Scheduled calls</span><span class="count">18</span></a><a href="campaigns.html"><span>Campaigns</span></a><a href="bookings.html"><span>Bookings</span></a><a href="contacts.html"><span>Contacts</span></a></div><div class="group"><h5>Measure</h5><a href="analytics.html"><span>Analytics</span></a><a href="evals.html"><span>Evaluations</span></a></div><div class="group"><h5>Set up</h5><a href="calendar.html"><span>Calendar</span></a><a href="integrations.html"><span>Integrations</span></a><a href="settings.html"><span>Settings</span></a></div>
+  <span class="grow"></span>
+  <div class="me">Ana Ruiz, owner<br>Northfield Home Services</div>
+</aside>
+<div class="main">
+<header class="topbar">
+  <a class="btn btn--card btn--sm mob" href="index.html">Menu</a>
+  <nav class="crumbs" aria-label="Breadcrumb">Agents</nav>
+  <span class="grow"></span>
+  <label class="visually-hidden" for="q">Search</label><input id="q" class="input search" placeholder="Search calls, contacts, bookings">
+  <a class="btn btn--card btn--sm" href="agent-builder.html#test">Test call</a>
+</header>
+<main class="content">
+<p class="sample"><strong>Sample data.</strong> Every name, number, company and phone number on this page is made up.</p>
+
+<div class="head-row"><div><h1>Agents</h1><p>Each agent has a flow, tools, a voice and a version history.</p></div><div class="acts"><a class="btn btn--ink" href="onboarding.html">New agent</a></div></div>
+<div class="panelbox"><div class="tablewrap"><table class="t"><thead><tr><th>Agent</th><th>Direction</th><th>Number</th><th>Version</th><th class="fig">Calls, 7 days</th><th class="fig">Booked</th><th class="fig">P95 first audio</th><th>Status</th></tr></thead><tbody><tr><td><a href="agent-builder.html">Front desk</a><span class="sub">Booking front desk template</span></td><td>Inbound</td><td>+1 555 010 4400</td><td>v7</td><td class="fig">212</td><td class="fig">61%</td><td class="fig">1.08 s</td><td><span class="tag tag--live">Live</span></td></tr><tr><td><a href="agent-builder.html">Reminder caller</a><span class="sub">Reminder caller template</span></td><td>Outbound</td><td>+1 555 010 4401</td><td>v3</td><td class="fig">148</td><td class="fig">n/a</td><td class="fig">0.96 s</td><td><span class="tag tag--live">Live</span></td></tr><tr><td><a href="agent-builder.html">After-hours line</a><span class="sub">After-hours template</span></td><td>Inbound</td><td>+1 555 010 4402</td><td>v2</td><td class="fig">39</td><td class="fig">44%</td><td class="fig">1.15 s</td><td><span class="tag tag--live">Live</span></td></tr><tr><td><a href="agent-builder.html">Spring tune-up campaign</a><span class="sub">Callback and follow-up</span></td><td>Outbound</td><td>none</td><td>draft</td><td class="fig">0</td><td class="fig">n/a</td><td class="fig">n/a</td><td><span class="tag tag--off">Draft</span></td></tr></tbody></table></div></div>
+<div class="halves">
+  <div class="state"><h2>Empty state</h2><p class="muted">No agents yet. Start from a template; it takes about two minutes.</p><a class="btn btn--card btn--sm" href="onboarding.html">Create your first agent</a></div>
+  <div class="state"><h2>Loading state</h2><div class="skel" style="width:100%"><span></span><span></span><span></span></div></div>
+</div>
+
+</main>
+</div>
+</div>
+</body>
+</html>
