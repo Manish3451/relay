@@ -1,6 +1,6 @@
 // The agent builder: edit the draft (prompt, flow states and their tools, voice, after-call actions), test it in
 // the browser, publish it as a frozen version, or roll back. Calls in progress keep the version they started on.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 
 import { agentsApi } from "../../api/agents";
@@ -12,8 +12,10 @@ import {
 import { Dialog, useConfirm, useToast } from "../../components/feedback";
 import { AgentStatusTag } from "../../components/status";
 import {
-  Async, FormError, HeadRow, Loading, PanelBox, SelectField, Switch, TextArea, TextField, ErrorState,
+  Async, FormError, HeadRow, Loading, PanelBox, SelectField, Switch, TextField, ErrorState,
 } from "../../components/ui";
+import { PromptEditor } from "../../components/PromptEditor";
+import { VoicePicker } from "../../components/VoicePicker";
 import { useCrumb } from "../../lib/crumb";
 import { fmtWhen, titleCase } from "../../lib/format";
 import { useOrg } from "../../lib/org";
@@ -103,6 +105,24 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
   };
 
   const patch = (p: Partial<AgentSpec>) => setSpec((s) => ({ ...s, ...p }));
+
+  // ⌘S / Ctrl+S saves the draft from anywhere in the builder, as in any editor
+  const saveKey = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    saveKey.current = () => {
+      if (dirty && editable && !save.busy) void doSave();
+    };
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        saveKey.current();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const configured = (kind: Integration["kind"]) => integrations.find((i) => i.kind === kind)?.configured ?? false;
   const nextVersion = (agent.published_version ?? 0) + 1;
   // the test call has its own full-screen page; unsaved changes are saved first so the call hears them
@@ -159,7 +179,8 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
             <>
               <PanelBox title="Prompt">
                 <TextField label="Agent name" value={name} onChange={(e) => setName(e.target.value)} disabled={!editable} />
-                <TextArea label="Who the agent is and how it talks" value={spec.prompt} onChange={(e) => patch({ prompt: e.target.value })} disabled={!editable} hint="The disclosure line is added by the platform and cannot be removed." error={save.error?.fields["draft.prompt"]} />
+                <PromptEditor value={spec.prompt} template={agent.template} onChange={(prompt) => patch({ prompt })} disabled={!editable}
+                  error={save.error?.fields["draft.prompt"]} llmOn={spec.brain.provider === "openrouter" && configured("openrouter")} />
                 <TextField label="Greeting (said after the disclosure line)" value={spec.greeting} onChange={(e) => patch({ greeting: e.target.value })} disabled={!editable} />
                 <div className="formgrid">
                   <TextField label="Agent's name (what it calls itself)" placeholder="Ava" value={spec.persona_name ?? ""} onChange={(e) => patch({ persona_name: e.target.value })} disabled={!editable} maxLength={40} hint="Empty: it just says “an automated assistant”." error={save.error?.fields["draft.persona_name"]} />
@@ -430,6 +451,12 @@ function ToolsPanel({ spec, setSpec, tools, editable }: {
   );
 }
 
+// Switching to Hindi: Kokoro voices speak English only, so take the Maya 2 voice of the same gender.
+function voiceFor(language: string, voice: string): string {
+  if (language !== "hi" || voice === "Nivedita" || voice === "Abhay") return voice;
+  return /^.m_|calm-male/.test(voice) ? "Abhay" : "Nivedita";
+}
+
 function VoicePanel({ spec, patch, configured, editable }: {
   spec: AgentSpec;
   patch: (p: Partial<AgentSpec>) => void;
@@ -442,10 +469,10 @@ function VoicePanel({ spec, patch, configured, editable }: {
   return (
     <PanelBox title="Voice and providers">
       <div className="formgrid" id="voice">
-        <SelectField label="Voice" value={v.voice} onChange={(e) => setVoice({ voice: e.target.value })} disabled={!editable}>
-          <option value="warm-female">Warm female</option>
-          <option value="calm-male">Calm male</option>
-        </SelectField>
+        <div className="field" style={{ gridColumn: "1 / -1" }}>
+          <span className="lbl">Voice · press ▶ to hear it</span>
+          <VoicePicker value={v.voice} language={v.language} onChange={(id) => setVoice({ voice: id })} disabled={!editable} />
+        </div>
         <SelectField label="Speed" value={String(v.speed)} onChange={(e) => setVoice({ speed: Number(e.target.value) })} disabled={!editable}>
           {[0.9, 1.0, 1.1, 1.15, 1.25, 1.4].map((s) => <option key={s} value={s}>{s.toFixed(2)}x</option>)}
         </SelectField>
@@ -466,7 +493,7 @@ function VoicePanel({ spec, patch, configured, editable }: {
         {b.provider === "openrouter" ? (
           <TextField label="Model" value={b.model} onChange={(e) => patch({ brain: { ...b, model: e.target.value } })} disabled={!editable} />
         ) : null}
-        <SelectField label="Language" value={v.language} onChange={(e) => setVoice({ language: e.target.value as "en" | "hi" })} disabled={!editable}>
+        <SelectField label="Language" value={v.language} onChange={(e) => setVoice({ language: e.target.value as "en" | "hi", voice: voiceFor(e.target.value, v.voice) })} disabled={!editable}>
           <option value="en">English</option>
           <option value="hi">Hindi</option>
         </SelectField>

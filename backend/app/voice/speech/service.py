@@ -18,14 +18,8 @@ from typing import Any
 import httpx
 
 from app.voice.speech.ports import IN_RATE, SpeechError, Transcript
+from app.voice.voices import speaker_for
 
-# The agent spec names a voice by character; the service names its speakers. English = Kokoro, Hindi = Maya 2.
-VOICES = {
-    ("en", "warm-female"): "af_heart",
-    ("en", "calm-male"): "am_michael",
-    ("hi", "warm-female"): "Nivedita",
-    ("hi", "calm-male"): "Abhay",
-}
 LANGUAGE = {"en": "English", "hi": "Hindi"}
 
 
@@ -72,9 +66,7 @@ class ServiceTTS(_Client):
 
     async def synthesize(self, text: str, language: str = "en", voice: str | None = None) -> AsyncIterator[bytes]:
         body: dict[str, Any] = {"text": text, "language": language}
-        speaker = VOICES.get((language, voice or "warm-female"))
-        if speaker:
-            body["voice"] = speaker
+        body["voice"] = speaker_for(language, voice)  # app/voice/voices.py: the 8 speakers the GPU allows
         try:
             async with self.http.stream("POST", "/tts", json=body) as r:
                 r.raise_for_status()

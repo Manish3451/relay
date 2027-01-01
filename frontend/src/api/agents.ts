@@ -1,7 +1,7 @@
 import { api } from "./client";
 import type {
   Agent, AgentSpec, AgentStatus, AgentSummary, AgentTemplate, AgentVersion, AgentVersionDetail, CallTicket,
-  Items, KbDocument, KbDocumentDetail, KbHit, PhoneNumber, TemplateInfo, ToolInfo,
+  Items, KbDocument, KbDocumentDetail, KbHit, PhoneNumber, TemplateInfo, ToolInfo, VoiceOption,
 } from "./types";
 
 export const agentsApi = {
@@ -18,6 +18,7 @@ export const agentsApi = {
   rollback: (id: string, v: number) => api.post<Agent>(`/v1/agents/${id}/rollback/${v}`),
   testCall: (id: string, useDraft = true) => api.post<CallTicket>(`/v1/agents/${id}/test-call`, { use_draft: useDraft }),
   tools: () => api.get<ToolInfo[]>("/v1/tools"),
+  voices: () => api.get<VoiceOption[]>("/v1/voices"),
 };
 
 export const kbApi = {

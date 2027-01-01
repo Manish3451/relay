@@ -437,3 +437,9 @@ select.input:disabled { cursor: not-allowed; opacity: 0.6; }
 .toolpick button[aria-pressed="true"] { background: var(--color-board); border-color: var(--color-board); color: var(--color-board-type); }
 .toolpick button[aria-pressed="true"]::before { content: "✓"; margin-right: 5px; font-size: 0.9em; }
 
+
+/* Modal dialogs sit in the middle of the screen (a reset had pinned them top-left) */
+dialog.dialog { margin: auto; }
+/* Voice picker cards: compact text */
+.voicecard .sub { font-size: var(--text-sm); line-height: 1.35; }
+.voicecard strong { font-size: var(--text-base, 1rem); }

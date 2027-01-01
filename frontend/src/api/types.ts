@@ -295,6 +295,17 @@ export type CallDetail = CallSummary & {
 };
 export type ContactActivity = { calls: CallSummary[]; bookings: Booking[]; messages: Message[] };
 
+// ---------------------------------------------------------------- voices (GET /v1/voices)
+export type VoiceOption = {
+  id: string; // what VoiceSettings.voice stores: "af_heart"
+  name: string;
+  gender: "female" | "male";
+  accent: "US" | "UK" | "India";
+  model: "Kokoro" | "Maya 2";
+  languages: ("en" | "hi")[];
+  sample_url: string;
+};
+
 // ---------------------------------------------------------------- voice: test calls, ringing, live
 export type CallTicket = { call_id: Id; ws_url: string; expires_in: number };
 export type Ringing = {

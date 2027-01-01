@@ -7,6 +7,7 @@ import { accountApi } from "../../api/account";
 import { agentsApi, numbersApi } from "../../api/agents";
 import type { Agent, AgentTemplate } from "../../api/types";
 import { LiveCall } from "../../components/LiveCall";
+import { VoicePicker } from "../../components/VoicePicker";
 import { Async, FormError, HeadRow, KV, PanelBox, SelectField, TextField } from "../../components/ui";
 import { browserTimeZone, TIME_ZONES, titleCase } from "../../lib/format";
 import { selectOrg, useOrg } from "../../lib/org";
@@ -133,10 +134,10 @@ function VoiceStep({ agent, onDone }: { agent: Agent; onDone: (a: Agent) => void
   return (
     <PanelBox title="Voice">
       <div className="formgrid">
-        <SelectField label="Voice" value={voice} onChange={(e) => setVoice(e.target.value)}>
-          <option value="warm-female">Warm female</option>
-          <option value="calm-male">Calm male</option>
-        </SelectField>
+        <div className="field" style={{ gridColumn: "1 / -1" }}>
+          <span className="lbl">Voice · press ▶ to hear it</span>
+          <VoicePicker value={voice} language={agent.draft.voice.language} onChange={setVoice} />
+        </div>
         <SelectField label="Speed" value={String(speed)} onChange={(e) => setSpeed(Number(e.target.value))}>
           {[1.0, 1.1, 1.15, 1.25].map((s) => <option key={s} value={s}>{s.toFixed(2)}x</option>)}
         </SelectField>

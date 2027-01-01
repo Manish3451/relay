@@ -11,7 +11,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from app.voice import voices
 
 TOOL_NAMES = (
     "find_contact", "create_contact", "update_contact",
@@ -59,11 +61,18 @@ class Flow(BaseModel):
 class VoiceSettings(BaseModel):
     stt: Literal["speech", "deepgram", "fake"] = "speech"
     tts: Literal["speech", "elevenlabs", "fake"] = "speech"
-    voice: str = "warm-female"  # a speaker name of the TTS provider
+    voice: str = "af_heart"  # a speaker id from app/voice/voices.py (old agents: "warm-female" / "calm-male")
     speed: float = Field(default=1.0, ge=0.8, le=1.5)
     language: Literal["en", "hi"] = "en"
     endpointing: Literal["smart", "fixed"] = "smart"
     fixed_silence_ms: int = Field(default=700, ge=200, le=2000)
+
+    @field_validator("voice")
+    @classmethod
+    def _known_voice(cls, v: str) -> str:
+        if not voices.known(v):
+            raise ValueError(f"unknown voice; choose one of {[x.id for x in voices.VOICES]}")
+        return v
 
 
 class BrainSettings(BaseModel):

@@ -4,6 +4,7 @@
     GET  /v1/calls/ringing                  → outbound tries ringing on the pretend phone (BrowserDialer)
     POST /v1/calls/ringing/{attempt}/answer → the same kind of ticket, for an OUTBOUND call to that contact
     POST /v1/calls/ringing/{attempt}/decline→ counts as busy: the scheduler retries later
+    GET  /v1/voices                         → every voice an agent can pick, with its sample's URL
     GET  /v1/speech/status?wake=true        → is the earshot-speech GPU awake? wake=true waits long enough for the
                                               request itself to wake it (Modal starts a sleeping GPU on a request)
 """
@@ -22,7 +23,7 @@ from app.core.config import get_settings
 from app.core.errors import not_found
 from app.db.models import CallAttempt
 from app.scheduler.outcomes import answer_attempt, decline_attempt, ringing_calls
-from app.voice import tokens
+from app.voice import tokens, voices
 from app.voice.recorder import DbRecorder
 from app.voice.setup import CallSpec, load_agent
 from app.voice.speech.service import ServiceTTS
@@ -79,6 +80,21 @@ async def speech_status(ctx: Ctx, wake: bool = False) -> SpeechStatus:
         return SpeechStatus(provider="speech", ready=False, sleeps=sleeps, detail=type(exc).__name__)
     finally:
         await client.aclose()
+
+
+class VoiceOut(BaseModel):
+    id: str
+    name: str
+    gender: str
+    accent: str
+    model: str
+    languages: list[str]
+    sample_url: str
+
+
+@router.get("/v1/voices", response_model=list[VoiceOut])
+async def list_voices(ctx: Ctx) -> list[dict[str, object]]:
+    return [v.public() for v in voices.VOICES]
 
 
 def _ticket(call: CallSpec) -> CallTicket:

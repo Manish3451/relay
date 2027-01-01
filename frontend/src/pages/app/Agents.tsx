@@ -43,7 +43,7 @@ export function Agents() {
               <table className="t">
                 <thead>
                   <tr>
-                    <th>Agent</th><th>Number</th><th>Version</th><th className="fig">Calls, 7 days</th><th className="fig">Booked, 7 days</th><th>Updated</th><th>Status</th>
+                    <th>Agent</th><th>Number</th><th>Version</th><th className="fig">Calls, 7 days</th><th className="fig">Booked, 7 days</th><th>Updated</th><th>Status</th><th><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -62,6 +62,10 @@ export function Agents() {
                       <td className="fig">{a.booked_7d}</td>
                       <td>{fmtWhen(a.updated_at)}</td>
                       <td><AgentStatusTag status={a.status} /></td>
+                      <td className="rowactions">
+                        <Link className="btn btn--card btn--sm" to={`/app/agents/${a.id}`} aria-label={`Edit ${a.name}`}>Edit</Link>
+                        <Link className="btn btn--ink btn--sm" to={`/app/agents/${a.id}/call`} aria-label={`Test call ${a.name}`}>Test</Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
