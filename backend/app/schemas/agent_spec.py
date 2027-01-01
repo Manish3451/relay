@@ -77,7 +77,7 @@ class VoiceSettings(BaseModel):
 
 class BrainSettings(BaseModel):
     provider: Literal["rules", "openrouter"] = "rules"
-    model: str = "openai/gpt-4o-mini"
+    model: str = "anthropic/claude-haiku-5.5"  # fast; the model Earshot runs on the same OpenRouter key
     temperature: float = Field(default=0.2, ge=0, le=1)
 
 

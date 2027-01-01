@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     llm_provider: Literal["rules", "openrouter"] = "rules"
     llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_api_key: SecretStr | None = None
-    llm_model: str = "openai/gpt-4o-mini"
+    llm_model: str = "anthropic/claude-haiku-5.5"
     llm_max_cost_usd: float = 0.50
 
     stt_provider: Literal["fake", "speech", "deepgram"] = "fake"

@@ -288,3 +288,18 @@ async def test_hello_with_a_request_is_read_as_the_request() -> None:
     said = await talk(make(), "hello, can someone fix my boiler Thursday afternoon?")
     assert "Hi there!" not in said[1]
     assert "Thursday" in said[1]
+
+
+class _BrokenLLM:
+    name = "openrouter"
+
+    async def decide(self, view: BrainView) -> Decision:
+        raise RuntimeError("spent $0.50 of the $0.50 cap")
+
+
+async def test_a_failing_llm_brain_never_drops_the_call() -> None:
+    conv = make(brain=_BrokenLLM())
+    said = await talk(conv, "hello")
+    assert said[0].startswith("Hi, this is Ava")       # the opening still plays
+    assert said[1] == "Hi there! How can I help you today?"  # the rule brain answered
+    assert conv.brain_fallback == "RuntimeError"

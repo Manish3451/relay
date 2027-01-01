@@ -47,7 +47,12 @@ image = (
             "STT_PROVIDER": os.environ.get("RELAY_SPEECH_PROVIDER", "speech"),
             "TTS_PROVIDER": os.environ.get("RELAY_SPEECH_PROVIDER", "speech"),
             "SPEECH_URL": SPEECH_URL,
-            "LLM_PROVIDER": "rules",  # the free offline brain; switch to openrouter only with an OK and a key
+            # The LLM brain (OpenRouter, PAID per reply) for agents whose Brain is "OpenRouter LLM"; switched on with
+            # the owner's OK on 2027-01-01. LLM_API_KEY is in the relay-app secret. RELAY_LLM_PROVIDER=rules at
+            # deploy time turns it off for everyone. The cap is per app container (it resets when one restarts), so
+            # the OpenRouter key's own credit limit is the real ceiling.
+            "LLM_PROVIDER": os.environ.get("RELAY_LLM_PROVIDER", "openrouter"),
+            "LLM_MAX_COST_USD": "0.50",
             "SCHEDULER_IN_APP": "false",  # the cron function below runs the scheduler
             "PYTHONUNBUFFERED": "1",
         }

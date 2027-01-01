@@ -20,6 +20,7 @@ Guardrails that hold whatever the brain is (rules or an LLM), because they live 
 
 from __future__ import annotations
 
+import logging
 import time
 import uuid
 from collections.abc import Callable
@@ -33,6 +34,8 @@ from app.tools.contract import ToolCall, ToolContext, ToolExecutor, ToolResult
 from app.voice import grounding
 from app.voice.brains.base import Brain, BrainView, Decision, Message, ToolEvent
 from app.voice.recorder import MemoryRecorder, Recorder
+
+log = logging.getLogger(__name__)
 
 MAX_STEPS = 6  # brain → tools rounds per caller turn; more means the brain is stuck
 SPECIAL_STATES = ("transfer", "off_topic")
@@ -97,6 +100,23 @@ class Conversation:
         self.taking_message = False
         self._last_agent_idx: int | None = None
         self._state_names = {s.name for s in spec.flow.states}
+        self.brain_fallback: str | None = None  # why the LLM brain was replaced mid-call, if it was
+
+    async def _decide(self, view: BrainView) -> Decision:
+        """Ask the brain. If the LLM brain fails (network, provider down, spending cap reached), the call is never
+        dropped: the free rule brain takes over for the rest of this call."""
+        try:
+            return await self.brain.decide(view)
+        except Exception as exc:  # noqa: BLE001 - any brain failure: keep the caller on the line
+            from app.voice.brains.rules import RuleBrain
+
+            if isinstance(self.brain, RuleBrain):
+                raise
+            log.warning("brain %s failed (%s): the rule brain takes over this call", self.brain.name,
+                        type(exc).__name__)
+            self.brain_fallback = type(exc).__name__
+            self.brain = RuleBrain()
+            return await self.brain.decide(view)
 
     # ------------------------------------------------------------ the three things a session can do
     async def start(self) -> Reply:
@@ -104,7 +124,7 @@ class Conversation:
         await self.recorder.begin()
         await self.recorder.state_changed(self.state)
         t = time.perf_counter()
-        decision = await self.brain.decide(self._view(user_text=None, results=[], step=0, starting=True))
+        decision = await self._decide(self._view(user_text=None, results=[], step=0, starting=True))
         llm_ms = _ms(t)
         await self._move(decision.next_state)
         text = f"{self.spec.disclosure()} {decision.say}".strip()
@@ -126,7 +146,7 @@ class Conversation:
         understood = True
         for step in range(self.max_steps):
             t = time.perf_counter()
-            decision = await self.brain.decide(self._view(text if step == 0 else None, results, step))
+            decision = await self._decide(self._view(text if step == 0 else None, results, step))
             llm_ms += _ms(t)
             if step == 0:
                 understood = decision.understood
