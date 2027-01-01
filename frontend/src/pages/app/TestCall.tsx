@@ -41,21 +41,22 @@ export function TestCall() {
   const [params] = useSearchParams();
   const useDraft = params.get("version") !== "live";
   const agent = useApi(() => agentsApi.get(id), [id]);
-  const voice = useSpeechReady();
+  const { state: voice, ensure } = useSpeechReady();
   const { view, start, sendText, hangup, setMuted } = useCallSession();
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState("");
   const started = useRef(false);
 
   const getTicket = useCallback(() => agentsApi.testCall(id, useDraft), [id, useDraft]);
-  const begin = useCallback(() => {
+  const begin = useCallback(async () => {
     started.current = true;
+    await ensure(); // the GPU may have fallen asleep since the page opened ("Call again" after a break)
     void start(getTicket);
-  }, [start, getTicket]);
+  }, [ensure, start, getTicket]);
 
   const voiceWaiting = voice === "checking" || voice === "waking";
   useEffect(() => {
-    if (!voiceWaiting && !started.current && hasClicked()) begin();
+    if (!voiceWaiting && !started.current && hasClicked()) void begin();
   }, [voiceWaiting, begin]);
 
   useEffect(() => {
@@ -97,7 +98,7 @@ export function TestCall() {
           className="jv-orb"
           aria-label={mode === "ready" || mode === "ended" ? "Start the call" : LABEL[mode]}
           disabled={!(mode === "ready" || mode === "ended" || mode === "error")}
-          onClick={begin}
+          onClick={() => void begin()}
         >
           <span className="jv-ring" aria-hidden />
           <span className="jv-ring jv-ring--2" aria-hidden />
@@ -118,7 +119,7 @@ export function TestCall() {
           <div className="jv-end">
             {view.outcome || view.summary ? <p>{[view.outcome ? outcomeLabel(view.outcome) : "", view.summary].filter(Boolean).join(". ")}</p> : null}
             <div className="jv-acts">
-              <button type="button" className="jv-btn jv-btn--primary" onClick={begin}>Call again</button>
+              <button type="button" className="jv-btn jv-btn--primary" onClick={() => void begin()}>Call again</button>
               {view.callId ? <Link className="jv-btn" to={`/app/calls/${view.callId}`}>See the call details</Link> : null}
               <Link className="jv-btn" to={`/app/agents/${id}`}>Back to the builder</Link>
             </div>

@@ -273,3 +273,18 @@ def test_the_disclosure_uses_the_agents_name_or_none() -> None:
     assert spec.disclosure().startswith("Hi, this is Maya, an automated assistant for Sunrise Dental.")
     spec.persona_name = "  "
     assert spec.disclosure().startswith("Hi, this is an automated assistant for Sunrise Dental.")
+
+
+async def test_a_hello_gets_a_hello_not_a_sorry() -> None:
+    # A real call (2027-01-01): the caller said "hello" after the greeting and heard "Sorry, I didn't quite get that."
+    said = await talk(make(), "hello", "Hello? Are you there?", "hi there")
+    assert said[1] == "Hi there! How can I help you today?"
+    assert said[2] == "Yes, I can hear you. How can I help you today?"
+    assert said[3].startswith("Hi there!")
+    assert not any("didn't" in s for s in said)
+
+
+async def test_hello_with_a_request_is_read_as_the_request() -> None:
+    said = await talk(make(), "hello, can someone fix my boiler Thursday afternoon?")
+    assert "Hi there!" not in said[1]
+    assert "Thursday" in said[1]

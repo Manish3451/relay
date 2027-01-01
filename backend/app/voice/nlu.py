@@ -82,6 +82,13 @@ QUESTION_WORDS = re.compile(r"^(what|when|where|how|do you|does|is there|are you
                             r"will you|do i|is it)\b|\?$")
 
 
+# The whole turn is only a hello or a line check ("Hello?", "Hi there", "Are you there?"): greet back, don't
+# treat it as a turn the agent failed to understand.
+HELLO = re.compile(r"^(?:(?:hello|hallo|hi|hiya|hey|namaste|good (?:morning|afternoon|evening))(?: there| ava)?"
+                   r"|are you there|can you hear me|is anyone there|is somebody there)"
+                   r"(?:[ ,.!?]+(?:hello|hi|hey|are you there|can you hear me))*[ ,.!?]*$")
+
+
 def intents(text: str) -> set[str]:
     t = norm(text)
     found = {name for name, pattern in INTENT_PATTERNS.items() if pattern.search(t)}
@@ -93,6 +100,8 @@ def intents(text: str) -> set[str]:
         found.add("question")
     if CHANGE_OF_MIND.search(t):
         found.add("change_of_mind")
+    if HELLO.match(t):
+        found.add("hello")
     if "repeat" in found and len(words(t)) > 6:
         found.discard("repeat")
     return found

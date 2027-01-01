@@ -122,6 +122,10 @@ class RuleBrain:
 
         if "repeat" in found:
             return Decision(say=f.last_say or view.spec.greeting)
+        if "hello" in found:  # "Hello?" / "Are you there?": answer it, then ask again
+            checking = re.search(r"\b(hear me|(you|anyone|somebody) there)\b", nlu.norm(text))
+            hear = "Yes, I can hear you." if checking else "Hi there!"
+            return Decision(say=f"{hear} {self._reprompt(view, f)}")
         if "voicemail" in found and view.direction == "outbound":
             about = view.purpose.strip().rstrip(".") or "your account"
             return Decision(say=f"Hi, this is a message about {about}. Please call us back when you can. Goodbye.",

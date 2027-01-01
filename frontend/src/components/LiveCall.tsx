@@ -1,6 +1,6 @@
 // A call in the browser: start it, talk (or type), watch every turn, tool and timing arrive, hang up.
 // Used by the agent builder's test call, onboarding, and the outbound "pretend phone".
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 import type { CallTicket } from "../api/types";
 import { fmtMs, fmtOffset, titleCase } from "../lib/format";
@@ -21,15 +21,20 @@ export function LiveCall({ getTicket, startLabel = "Start test call", autoStart 
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
-  const voice = useSpeechReady();
+  const { state: voice, ensure } = useSpeechReady();
   const voiceWaiting = voice === "checking" || voice === "waking";
+  // Check the voice again right before the call: the page may have sat open while the GPU fell asleep.
+  const call = useCallback(async () => {
+    await ensure();
+    void start(getTicket);
+  }, [ensure, start, getTicket]);
 
   useEffect(() => {
     if (autoStart && !voiceWaiting && !started.current) {
       started.current = true;
-      void start(getTicket);
+      void call();
     }
-  }, [autoStart, voiceWaiting, getTicket, start]);
+  }, [autoStart, voiceWaiting, call]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "nearest" });
@@ -53,7 +58,7 @@ export function LiveCall({ getTicket, startLabel = "Start test call", autoStart 
     <div className="livecall">
       {!active ? (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <button type="button" className="btn btn--ink" onClick={() => void start(getTicket)} disabled={voiceWaiting}>
+          <button type="button" className="btn btn--ink" onClick={() => void call()} disabled={voiceWaiting}>
             {voiceWaiting ? "Waking the voice…" : view.status === "idle" ? startLabel : "Call again"}
           </button>
           <span className="small muted" role="status">
