@@ -40,6 +40,7 @@ const Analytics = page(() => import("./pages/app/Analytics"), "Analytics");
 const Evals = page(() => import("./pages/app/Evals"), "Evals");
 const Integrations = page(() => import("./pages/app/Integrations"), "Integrations");
 const Settings = page(() => import("./pages/app/Settings"), "Settings");
+const TestCall = page(() => import("./pages/app/TestCall"), "TestCall");
 
 export function App() {
   return (
@@ -61,6 +62,10 @@ export function App() {
               <Route path="reset-password" element={<ResetPassword />} />
 
               <Route path="app" element={<RequireLogin />}>
+                {/* the test call is full screen: no sidebar, just the agent and you */}
+                <Route element={<RequireOrg />}>
+                  <Route path="agents/:id/call" element={<Lazy><TestCall /></Lazy>} />
+                </Route>
                 <Route element={<AppShell />}>
                   <Route path="onboarding" element={<Lazy><Onboarding /></Lazy>} />
                   <Route element={<RequireOrg />}>

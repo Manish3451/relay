@@ -17,7 +17,7 @@ export function Agents() {
   // the top bar's "Test call" lands here: open the first agent with its test call ready
   const first = agents.data?.[0];
   useEffect(() => {
-    if (params.get("test") && first) navigate(`/app/agents/${first.id}#test`, { replace: true });
+    if (params.get("test") && first) navigate(`/app/agents/${first.id}/call`, { replace: true });
   }, [params, first, navigate]);
 
   return (

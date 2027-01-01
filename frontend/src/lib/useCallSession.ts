@@ -34,6 +34,7 @@ export type CallView = {
   error: string | null;
   micError: string | null;
   callerSpeaking: boolean;
+  agentSpeaking: boolean; // the agent's audio is playing right now (drives the orb on the call page)
   muted: boolean;
 };
 
@@ -53,6 +54,7 @@ const initial: CallView = {
   error: null,
   micError: null,
   callerSpeaking: false,
+  agentSpeaking: false,
   muted: false,
 };
 
@@ -227,6 +229,20 @@ export function useCallSession() {
     },
     [patch],
   );
+
+  // is the agent's audio playing? checked 10 times a second while the call is live; state changes only on a flip
+  const live = view.status === "live";
+  useEffect(() => {
+    if (!live) return;
+    const t = window.setInterval(() => {
+      const on = player.current?.playing ?? false;
+      setView((v) => (v.agentSpeaking === on ? v : { ...v, agentSpeaking: on }));
+    }, 100);
+    return () => {
+      window.clearInterval(t);
+      setView((v) => (v.agentSpeaking ? { ...v, agentSpeaking: false } : v));
+    };
+  }, [live]);
 
   return { view, start, sendText, hangup, setMuted };
 }

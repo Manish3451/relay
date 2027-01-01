@@ -416,3 +416,24 @@ table.t { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 
 }
 
+/* Unlayered on purpose: these must beat .input and .tag above (app.css sits in a lower cascade layer). */
+/* ── Fields: every box the same height, and dropdowns with a drawn arrow instead of the browser's default ── */
+.field { align-content: start; } /* a neighbour's hint no longer stretches this field's box */
+select.input {
+  appearance: none; -webkit-appearance: none;
+  padding-right: calc(var(--space-sm) + 22px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23746a63' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right var(--space-sm) center; background-size: 12px 8px;
+  cursor: pointer; text-overflow: ellipsis;
+}
+select.input:hover:not(:disabled) { border-color: var(--color-muted); }
+select.input:disabled { cursor: not-allowed; opacity: 0.6; }
+.input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: transparent; }
+
+/* tool chips: on = filled with a tick, off = quiet outline (dashed was too close to "on") */
+.toolpick button { transition: background var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.toolpick button[aria-pressed="false"] { border-style: solid; border-color: var(--color-rule); color: var(--color-muted); background: transparent; }
+.toolpick button[aria-pressed="false"]:hover:not(:disabled) { border-color: var(--color-muted); color: var(--color-ink); }
+.toolpick button[aria-pressed="true"] { background: var(--color-board); border-color: var(--color-board); color: var(--color-board-type); }
+.toolpick button[aria-pressed="true"]::before { content: "✓"; margin-right: 5px; font-size: 0.9em; }
+

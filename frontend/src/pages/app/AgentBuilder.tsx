@@ -1,6 +1,6 @@
 // The agent builder: edit the draft (prompt, flow states and their tools, voice, after-call actions), test it in
 // the browser, publish it as a frozen version, or roll back. Calls in progress keep the version they started on.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 
 import { agentsApi } from "../../api/agents";
@@ -10,7 +10,6 @@ import {
   STATE_NAMES, type Agent, type AgentSpec, type FlowState, type Integration, type StateName, type ToolInfo, type ToolName,
 } from "../../api/types";
 import { Dialog, useConfirm, useToast } from "../../components/feedback";
-import { LiveCall } from "../../components/LiveCall";
 import { AgentStatusTag } from "../../components/status";
 import {
   Async, FormError, HeadRow, Loading, PanelBox, SelectField, Switch, TextArea, TextField, ErrorState,
@@ -60,6 +59,7 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
   const [spec, setSpec] = useState<AgentSpec>(agent.draft);
   const [name, setName] = useState(agent.name);
   const [publishing, setPublishing] = useState(false);
+  const [published, setPublished] = useState<number | null>(null); // the version just published: shows "what now?"
   const dirty = useMemo(() => name !== agent.name || JSON.stringify(spec) !== JSON.stringify(agent.draft), [spec, name, agent]);
   const editable = can("member");
 
@@ -70,8 +70,8 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
   }, [agent.updated_at, agent.draft, agent.name]);
 
   useEffect(() => {
-    if (location.hash === "#test") document.getElementById("test")?.scrollIntoView({ block: "center" });
-  }, [location.hash]);
+    if (location.hash === "#test") navigate(`/app/agents/${agent.id}/call`, { replace: true });
+  }, [location.hash, agent.id, navigate]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -105,7 +105,12 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
   const patch = (p: Partial<AgentSpec>) => setSpec((s) => ({ ...s, ...p }));
   const configured = (kind: Integration["kind"]) => integrations.find((i) => i.kind === kind)?.configured ?? false;
   const nextVersion = (agent.published_version ?? 0) + 1;
-  const getTicket = useCallback(() => agentsApi.testCall(agent.id, true), [agent.id]);
+  // the test call has its own full-screen page; unsaved changes are saved first so the call hears them
+  const openTestCall = async (version: "draft" | "live" = "draft") => {
+    if (dirty && editable && !(await doSave())) return;
+    markTested(agent.id);
+    navigate(`/app/agents/${agent.id}/call${version === "live" ? "?version=live" : ""}`);
+  };
 
   return (
     <>
@@ -136,6 +141,9 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
       {save.error?.fields && Object.keys(save.error.fields).length ? (
         <ul className="err">{Object.entries(save.error.fields).map(([k, v]) => <li key={k}>{k}: {v}</li>)}</ul>
       ) : null}
+
+      <SetupGuide agent={agent} spec={spec} dirty={dirty} editable={editable} onSave={() => void doSave()} saving={save.busy}
+        onTest={() => void openTestCall()} onPublish={() => setPublishing(true)} />
 
       <nav className="tabs" aria-label="Agent sections">
         {TABS.map(([t, label]) => (
@@ -173,9 +181,8 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
         </div>
         <div style={{ display: "grid", gap: "var(--space-lg)" }}>
           <PanelBox title="Test call" id="test">
-            <p className="small muted">Talk in the browser to the {dirty ? "last saved" : "current"} draft. Free, no phone number needed.</p>
-            {dirty ? <div className="notice notice--warn">Unsaved changes are not in the test call. Save the draft first.</div> : null}
-            <LiveCall getTicket={getTicket} />
+            <p className="small muted">Opens a full-screen call with the {dirty ? "draft (your changes are saved first)" : "current draft"}. It starts talking right away. Free: your browser is the phone.</p>
+            <div><button type="button" className="btn btn--ink" onClick={() => void openTestCall()}>Start test call</button></div>
           </PanelBox>
           <PanelBox title="Allowed tools by state">
             <div className="toollist">
@@ -204,12 +211,107 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
           onClose={() => setPublishing(false)}
           onPublished={async () => {
             setPublishing(false);
-            toast(`Published v${nextVersion}`);
+            setPublished(nextVersion);
             await reload();
           }}
         />
       ) : null}
+
+      {published ? (
+        <PublishedDialog
+          agent={agent}
+          version={published}
+          busy={setStatus.busy}
+          onClose={() => setPublished(null)}
+          onTest={() => { setPublished(null); void openTestCall("live"); }}
+          onGoLive={async () => {
+            const a = await setStatus.run("live");
+            if (a) {
+              onSaved(a);
+              setPublished(null);
+              toast(`${agent.name} is live`);
+            }
+          }}
+        />
+      ) : null}
     </>
+  );
+}
+
+const TESTED_KEY = (id: string) => `relay:tested:${id}`;
+function markTested(id: string) {
+  try { localStorage.setItem(TESTED_KEY(id), "1"); } catch { /* private mode: the guide just won't tick step 2 */ }
+}
+function wasTested(id: string): boolean {
+  try { return localStorage.getItem(TESTED_KEY(id)) === "1"; } catch { return false; }
+}
+
+// 1 set up → 2 test call → 3 publish. Each step says what to do; the first one not done is highlighted.
+function SetupGuide({ agent, spec, dirty, editable, saving, onSave, onTest, onPublish }: {
+  agent: Agent; spec: AgentSpec; dirty: boolean; editable: boolean; saving: boolean;
+  onSave: () => void; onTest: () => void; onPublish: () => void;
+}) {
+  const setUp = !dirty && Boolean(spec.business_name.trim() && spec.greeting.trim());
+  const tested = wasTested(agent.id) || Boolean(agent.published_version);
+  const isPublished = Boolean(agent.published_version) && !agent.draft_changed && !dirty;
+  const done = [setUp, tested, isPublished];
+  const now = done.indexOf(false);
+  const state = (i: number) => (done[i] ? "done" : i === now ? "now" : "todo");
+  return (
+    <ol className="guide" aria-label="Set up this agent" style={{ listStyle: "none", padding: 0 }}>
+      <li className="guide-step" data-state={state(0)}>
+        <span className="n">{done[0] ? "✓" : 1}</span>
+        <b>Set it up</b>
+        <p>Business name, greeting and how it talks, below. Then save.</p>
+        {editable && dirty ? <button type="button" className="btn btn--card btn--sm" disabled={saving} onClick={onSave}>{saving ? "Saving…" : "Save draft"}</button> : null}
+      </li>
+      <li className="guide-step" data-state={state(1)}>
+        <span className="n">{done[1] ? "✓" : 2}</span>
+        <b>Test call</b>
+        <p>Talk to it in your browser, full screen. Free, no phone needed.</p>
+        <button type="button" className={`btn btn--sm ${now === 1 ? "btn--ink" : "btn--card"}`} onClick={onTest}>Start test call</button>
+      </li>
+      <li className="guide-step" data-state={state(2)}>
+        <span className="n">{done[2] ? "✓" : 3}</span>
+        <b>Publish</b>
+        <p>{isPublished ? `v${agent.published_version} is published.` : "Freeze this draft as a version that takes real calls."}</p>
+        {editable && !isPublished ? <button type="button" className={`btn btn--sm ${now === 2 ? "btn--ink" : "btn--card"}`} onClick={onPublish}>Publish</button> : null}
+      </li>
+    </ol>
+  );
+}
+
+function PublishedDialog({ agent, version, busy, onClose, onTest, onGoLive }: {
+  agent: Agent; version: number; busy: boolean; onClose: () => void; onTest: () => void; onGoLive: () => void;
+}) {
+  const live = agent.status === "live";
+  return (
+    <Dialog title={`v${version} is published`} onClose={onClose}>
+      <p className="small">New calls to {agent.name} now use v{version}. What next?</p>
+      <div className="published">
+        <div className="choice">
+          <div><b>Test it in the browser</b><p>A free full-screen call with v{version}.</p></div>
+          <button type="button" className="btn btn--ink" onClick={onTest}>Test call</button>
+        </div>
+        <div className="choice">
+          <div>
+            <b>{live ? "It is already live" : "Run it"}</b>
+            <p>
+              {live ? `It answers calls on its phone numbers with v${version}.` : "Switch it on: it starts answering calls on its phone numbers."}
+            </p>
+          </div>
+          {live ? (
+            <Link className="btn btn--card" to="/app/live">Live calls</Link>
+          ) : (
+            <button type="button" className="btn btn--card" disabled={busy} onClick={onGoLive}>{busy ? "Starting…" : "Go live"}</button>
+          )}
+        </div>
+        <p className="hint">No phone number yet? <Link to="/app/numbers">Add one</Link>: a free browser line, or Twilio once it is set up.</p>
+      </div>
+      <div className="dialog-acts">
+        <button type="button" className="btn btn--card" onClick={onClose}>Later</button>
+      </div>
+    </Dialog>
   );
 }
 
