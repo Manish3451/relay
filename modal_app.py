@@ -42,8 +42,10 @@ image = (
             "ENVIRONMENT": "production",
             "AUTH_MODE": "supabase",
             "PUBLIC_BASE_URL": "https://manishmandal192--relay.us-east.modal.run",
-            "STT_PROVIDER": os.environ.get("RELAY_SPEECH_PROVIDER", "fake"),  # "speech" = Earshot GPU (paid minutes)
-            "TTS_PROVIDER": os.environ.get("RELAY_SPEECH_PROVIDER", "fake"),
+            # "speech" = the earshot-speech GPU (paid minutes, only during a live call). RELAY_SPEECH_PROVIDER=fake
+            # at deploy time turns it off (typed test calls, silent agent, no GPU).
+            "STT_PROVIDER": os.environ.get("RELAY_SPEECH_PROVIDER", "speech"),
+            "TTS_PROVIDER": os.environ.get("RELAY_SPEECH_PROVIDER", "speech"),
             "SPEECH_URL": SPEECH_URL,
             "LLM_PROVIDER": "rules",  # the free offline brain; switch to openrouter only with an OK and a key
             "SCHEDULER_IN_APP": "false",  # the cron function below runs the scheduler
