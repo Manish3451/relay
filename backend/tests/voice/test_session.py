@@ -114,3 +114,32 @@ async def test_barge_in_stops_the_voice_and_cuts_history() -> None:
     assert agent == heard and len(heard) < len(conv.spec.disclosure())
     assert conv.recorder.turns[0].interrupted
     await session.close()
+
+
+class SlowAckTTS(FakeTTS):
+    """Fake voice where the short filler words ("Okay.") take 2 s to make, like a busy GPU did on 2027-01-01."""
+
+    name = "slow-ack"
+
+    async def synthesize(self, text, language="en", voice=None):  # type: ignore[no-untyped-def]
+        if text in ("Okay.", "Right.", "Mm-hm."):
+            await asyncio.sleep(2.0)
+        async for chunk in super().synthesize(text, language, voice):
+            yield chunk
+
+
+async def test_a_slow_ack_never_holds_back_the_reply() -> None:
+    from app.voice import session as session_module
+
+    session_module.AUDIO_CACHE.clear()
+    conv, stt, sink = make(), FakeSTT(), Sink()
+    session = CallSession(conv, stt, SlowAckTTS(), sink.json, sink.bytes, endpointer=EnergyEndpointer(silence_ms=400),
+                          smart_turn=False, wait_playback=False, instant_ack=True)
+    await session.start()
+    await _settle(session)
+    stt.hear("Thursday afternoon please")
+    await session.on_audio(silence(300) + tone(900) + silence(700))
+    await _settle(session)
+    lat = [e for e in sink.events if e["type"] == "latency"][0]
+    assert lat["first_audio_ms"] - lat["vad_ms"] < 1000  # the ack wasn't ready, so it was skipped, not waited for
+    await session.close()

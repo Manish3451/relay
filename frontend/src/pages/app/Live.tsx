@@ -7,6 +7,7 @@ import { Link } from "react-router";
 import { callsApi } from "../../api/calls";
 import { authToken, currentOrgId, withQuery } from "../../api/client";
 import type { LiveCall, LiveLine } from "../../api/types";
+import { AgentCallRows } from "../../components/AgentCallRows";
 import { Line } from "../../components/trace";
 import { Async, Empty, HeadRow, PanelBox, Tag } from "../../components/ui";
 import { fmtDuration, fmtMs, fmtOffset, fmtPhone, titleCase } from "../../lib/format";
@@ -75,8 +76,11 @@ export function Live() {
         sub={calls.length ? `${calls.length} call${calls.length === 1 ? "" : "s"} right now. Updates as they happen.` : "Nobody is on a call right now."}
         actions={<Tag tone={connected ? "live" : "off"}>{connected ? "Live" : "Connecting"}</Tag>}
       />
+      <h2 className="sectionlabel">Start a call</h2>
+      <AgentCallRows />
+      <h2 className="sectionlabel">On a call now</h2>
       <Async state={live} empty={(d) => (d.items.length ? null : (
-        <Empty title="No live calls" action={<Link className="btn btn--card btn--sm" to="/app/agents?test=1">Start a test call</Link>}>
+        <Empty title="No live calls">
           Calls appear here the moment they start, with their transcript and flow step.
         </Empty>
       ))}>

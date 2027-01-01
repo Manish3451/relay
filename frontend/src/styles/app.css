@@ -135,3 +135,14 @@
 @keyframes jv-ripple { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
 @keyframes jv-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .jv-core, .jv-ring { animation: none !important; } }
+
+/* ── Live calls: "start a call" rows ── */
+.sectionlabel { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); letter-spacing: 0; margin: var(--space-lg) 0 var(--space-xs); }
+.agentcalls { margin-bottom: var(--space-md); }
+.agentcalls .rowacts { text-align: right; white-space: nowrap; }
+.agentcalls-form td { background: var(--color-paper-2); }
+.agentcalls-call { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-md); align-items: end; padding: var(--space-xs) 0; }
+.agentcalls-call .hint, .agentcalls-call .err { grid-column: 1 / -1; margin: 0; }
+.agentcalls-consent { display: flex; gap: var(--space-xs); align-items: center; font-size: var(--text-sm); min-height: 38px; }
+.agentcalls-consent input { width: 16px; height: 16px; accent-color: var(--color-board); }
+@media (max-width: 860px) { .agentcalls-call { grid-template-columns: minmax(0, 1fr); } }

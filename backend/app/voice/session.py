@@ -91,6 +91,7 @@ class CallSession:
         self.thinking: asyncio.Task[Reply] | None = None
         self.early: tuple[int, asyncio.Task[str]] | None = None
         self.judging: asyncio.Task[None] | None = None
+        self.warming: asyncio.Task[None] | None = None
         self.voice: _Voice | None = None
         self.closed = asyncio.Event()
 
@@ -104,9 +105,21 @@ class CallSession:
         reply = await self.conv.start()
         await self._events(reply)
         self.reply = asyncio.create_task(self._say(reply, timings={}, heard_at=None))
+        if self.acks:
+            self.warming = asyncio.create_task(self._warm_acks(self.reply))
+
+    async def _warm_acks(self, greeting: asyncio.Task[None]) -> None:
+        """Make the "Okay." / "Right." audio while the greeting plays, so an ack never waits for the speech service.
+        (Measured 2027-01-01 on the GPU: an ack made on demand held the real reply back by about 3.8 s.)"""
+        with contextlib.suppress(Exception):
+            await asyncio.shield(greeting)  # the greeting goes first on the speech service
+        for text in self.acks:
+            with contextlib.suppress(SpeechError):
+                async for _ in self._audio(text):
+                    pass
 
     async def close(self) -> None:
-        for task in (self.judging, self.early[1] if self.early else None, self.reply):
+        for task in (self.judging, self.warming, self.early[1] if self.early else None, self.reply):
             if task is not None and not task.done():
                 task.cancel()
         if self.thinking is not None and not self.thinking.done():
@@ -272,16 +285,22 @@ class CallSession:
         """Said the instant the caller stops ("Okay."), while hearing and thinking still run: they know they were
         heard. It hides the wait; it is not counted as the reply's first audio."""
         text = self.acks[self.acks_said % len(self.acks)]
+        key = self._cache_key(text)
+        if key not in AUDIO_CACHE:  # not made yet: skip it rather than make the real reply wait behind it
+            return
         self.acks_said += 1
-        async for chunk in self._audio(text):
+        for chunk in AUDIO_CACHE[key]:
             await self.send_audio(chunk)
+
+    def _cache_key(self, sentence: str) -> tuple[str, str, str, str]:
+        return (self.tts.name, self.speaker, self.language, speakable(sentence))
 
     async def _audio(self, sentence: str) -> AsyncIterator[bytes]:
         """One sentence of voice; short lines that repeat (acks, the greeting) come from a small cache."""
         text = speakable(sentence)
         if not text:
             return
-        key = (self.tts.name, self.speaker, self.language, text)
+        key = self._cache_key(sentence)
         if key in AUDIO_CACHE:
             AUDIO_CACHE.move_to_end(key)
             for chunk in AUDIO_CACHE[key]:
