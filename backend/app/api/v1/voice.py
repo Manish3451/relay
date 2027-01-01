@@ -4,6 +4,8 @@
     GET  /v1/calls/ringing                  → outbound tries ringing on the pretend phone (BrowserDialer)
     POST /v1/calls/ringing/{attempt}/answer → the same kind of ticket, for an OUTBOUND call to that contact
     POST /v1/calls/ringing/{attempt}/decline→ counts as busy: the scheduler retries later
+    GET  /v1/speech/status?wake=true        → is the earshot-speech GPU awake? wake=true waits long enough for the
+                                              request itself to wake it (Modal starts a sleeping GPU on a request)
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ from app.scheduler.outcomes import answer_attempt, decline_attempt, ringing_call
 from app.voice import tokens
 from app.voice.recorder import DbRecorder
 from app.voice.setup import CallSpec, load_agent
+from app.voice.speech.service import ServiceTTS
 
 router = APIRouter(tags=["voice"])
 
@@ -49,6 +52,33 @@ class RingingOut(BaseModel):
 
 class RingingList(BaseModel):
     items: list[RingingOut]
+
+
+class SpeechStatus(BaseModel):
+    provider: str  # "speech" = the earshot-speech GPU; anything else needs no waking
+    ready: bool
+    sleeps: bool  # true on Modal: the GPU sleeps when idle, so the first call after a break waits for it
+    detail: str | None = None
+
+
+WAKE_S = 50.0  # one wake request; the page asks again until the GPU is up (a cold start can take a few minutes)
+
+
+@router.get("/v1/speech/status", response_model=SpeechStatus)
+async def speech_status(ctx: Ctx, wake: bool = False) -> SpeechStatus:
+    """Logged-in only: waking the GPU costs money, so an anonymous visitor can't keep it awake."""
+    s = get_settings()
+    if "speech" not in (s.stt_provider, s.tts_provider):
+        return SpeechStatus(provider=s.tts_provider, ready=True, sleeps=False)
+    sleeps = ".modal.run" in s.speech_url
+    client = ServiceTTS(s.speech_url, s.speech_headers())
+    try:
+        await client.health(WAKE_S if wake else 5.0)
+        return SpeechStatus(provider="speech", ready=True, sleeps=sleeps)
+    except Exception as exc:  # noqa: BLE001 - "not ready yet" is an answer here, not an error
+        return SpeechStatus(provider="speech", ready=False, sleeps=sleeps, detail=type(exc).__name__)
+    finally:
+        await client.aclose()
 
 
 def _ticket(call: CallSpec) -> CallTicket:

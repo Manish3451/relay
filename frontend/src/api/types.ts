@@ -22,6 +22,8 @@ export type Health = {
   providers: Record<"llm" | "stt" | "tts" | "telephony" | "calendar" | "sms" | "email", string>;
 };
 
+export type SpeechStatus = { provider: string; ready: boolean; sleeps: boolean; detail: string | null };
+
 export type Org = { id: Id; name: string; slug: string; time_zone: string; created_at: Iso };
 export type Me = {
   user: { id: Id; email: string; name: string };

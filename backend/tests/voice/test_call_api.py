@@ -143,3 +143,24 @@ async def test_nothing_ringing(client, org_headers) -> None:
     assert r.status_code == 200 and r.json() == {"items": []}
     r = await client.post(f"/v1/calls/ringing/{uuid.uuid4()}/answer", headers=org_headers)
     assert r.status_code == 404
+
+
+async def test_speech_status_fake_is_always_ready(client, org_headers) -> None:
+    r = await client.get("/v1/speech/status", headers=org_headers)
+    assert r.status_code == 200
+    assert r.json() == {"provider": "fake", "ready": True, "sleeps": False, "detail": None}
+
+
+async def test_speech_status_reports_a_sleeping_gpu_as_not_ready(client, org_headers, monkeypatch) -> None:
+    from app.api.v1 import voice
+    from app.core.config import get_settings
+
+    down = get_settings().model_copy(update={"stt_provider": "speech", "tts_provider": "speech",
+                                             "speech_url": "http://127.0.0.1:9"})  # nothing listens on port 9
+    monkeypatch.setattr(voice, "get_settings", lambda: down)
+    body = (await client.get("/v1/speech/status", headers=org_headers)).json()
+    assert body["provider"] == "speech" and body["ready"] is False and body["detail"]
+
+
+async def test_speech_status_needs_login(client) -> None:
+    assert (await client.get("/v1/speech/status")).status_code in (401, 403)  # refused without an org
