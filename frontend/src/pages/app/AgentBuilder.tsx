@@ -14,6 +14,7 @@ import { AgentStatusTag } from "../../components/status";
 import {
   Async, FormError, HeadRow, Loading, PanelBox, SelectField, Switch, TextField, ErrorState,
 } from "../../components/ui";
+import { ExtractionEditor, fieldErrors } from "../../components/ExtractionEditor";
 import { PromptEditor } from "../../components/PromptEditor";
 import { VoicePicker } from "../../components/VoicePicker";
 import { useCrumb } from "../../lib/crumb";
@@ -86,6 +87,11 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
   const setStatus = useMutation((status: "live" | "paused") => agentsApi.update(agent.id, { status }));
 
   const doSave = async () => {
+    if (spec.extraction && Object.keys(fieldErrors(spec.extraction)).length) {
+      setTab("after");
+      toast("Fix the capture fields first (marked in red)", "bad");
+      return undefined;
+    }
     const a = await save.run();
     if (a) {
       onSaved(a);
@@ -198,7 +204,12 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
           ) : null}
           {tab === "tools" ? <ToolsPanel spec={spec} setSpec={setSpec} tools={tools} editable={editable} /> : null}
           {tab === "voice" ? <VoicePanel spec={spec} patch={patch} configured={configured} editable={editable} /> : null}
-          {tab === "after" ? <AfterPanel spec={spec} patch={patch} editable={editable} /> : null}
+          {tab === "after" ? (
+            <>
+              <AfterPanel spec={spec} patch={patch} editable={editable} />
+              <ExtractionEditor value={spec.extraction} onChange={(extraction) => patch({ extraction })} editable={editable} />
+            </>
+          ) : null}
           {tab === "versions" ? <Versions agent={agent} onRolledBack={(a) => { onSaved(a); void reload(); }} /> : null}
         </div>
         <div style={{ display: "grid", gap: "var(--space-lg)" }}>
@@ -516,7 +527,7 @@ function AfterPanel({ spec, patch, editable }: { spec: AgentSpec; patch: (p: Par
   const rows: [keyof AgentSpec["after_call"], string, string][] = [
     ["send_confirmation", "send_confirmation", "a text or email after a booking (logged, not sent, until a provider key is set)"],
     ["update_crm", "update_crm", "write the outcome and notes to the contact"],
-    ["webhook", "send_webhook", "post call.ended and booking events to your URLs (Settings, Webhooks)"],
+    ["webhook", "send_webhook", "post call.ended, call.extracted and booking events to your URLs (Settings, Webhooks)"],
     ["follow_up_if_missed", "follow_up_if_missed", "schedule another call when the goal was not reached"],
   ];
   return (

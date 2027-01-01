@@ -12,6 +12,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Link, useParams, useSearchParams } from "react-router";
 
 import { agentsApi } from "../../api/agents";
+import { callsApi } from "../../api/calls";
+import { ExtractionCard } from "../../components/ExtractionCard";
 import { outcomeLabel } from "../../components/status";
 import { useApi } from "../../lib/useApi";
 import { useCallSession } from "../../lib/useCallSession";
@@ -30,6 +32,42 @@ const LABEL: Record<Mode, string> = {
   ended: "Call ended",
   error: "Something went wrong",
 };
+
+type Captured = { data: Record<string, unknown> | null; error: string | null; number: number };
+
+// After the call the server fills the JSON in a few seconds (postcall/extract.py). Ask every 2 s, give up after 40 s.
+function useCaptured(callId: string | null, wanted: boolean): Captured | null {
+  const [got, setGot] = useState<Captured | null>(null);
+  useEffect(() => {
+    setGot(null);
+    if (!callId || !wanted) return;
+    let alive = true;
+    let tries = 0;
+    const tick = async () => {
+      tries += 1;
+      try {
+        const c = await callsApi.get(callId);
+        const run = c.tool_runs.find((r) => r.tool === "postcall.extract");
+        if (!alive) return;
+        if (c.extraction || run) {
+          setGot({ data: c.extraction, error: run && !run.ok ? run.error : null, number: c.number });
+          return;
+        }
+        setGot({ data: null, error: null, number: c.number });
+      } catch {
+        if (!alive) return; // the call may not be saved yet: try again
+      }
+      if (tries < 20) timer = window.setTimeout(() => void tick(), 2000);
+      else setGot((g) => ({ data: null, error: "nothing came back in 40 s. Open the call details to check again", number: g?.number ?? 0 }));
+    };
+    let timer = window.setTimeout(() => void tick(), 1500);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [callId, wanted]);
+  return got;
+}
 
 function hasClicked(): boolean {
   const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
@@ -62,6 +100,12 @@ export function TestCall() {
   useEffect(() => {
     document.title = `Test call · ${agent.data?.name ?? "Relay"}`;
   }, [agent.data?.name]);
+
+  const liveNo = agent.data?.published_version ?? null;
+  const live = useApi(() => (!useDraft && liveNo ? agentsApi.version(id, liveNo) : Promise.resolve(null)), [id, useDraft, liveNo]);
+  const spec = useDraft ? agent.data?.draft : live.data?.spec;
+  const wantsCapture = Boolean(spec?.extraction?.enabled && spec.extraction.fields.length);
+  const captured = useCaptured(view.status === "ended" ? view.callId : null, wantsCapture);
 
   const last = view.lines.filter((l) => l.kind === "turn").at(-1);
   const mode: Mode =
@@ -123,6 +167,11 @@ export function TestCall() {
               {view.callId ? <Link className="jv-btn" to={`/app/calls/${view.callId}`}>See the call details</Link> : null}
               <Link className="jv-btn" to={`/app/agents/${id}`}>Back to the builder</Link>
             </div>
+            {captured ? (
+              <div className="jv-captured">
+                <ExtractionCard data={captured.data} callNumber={captured.number} error={captured.error} />
+              </div>
+            ) : null}
           </div>
         ) : null}
       </section>

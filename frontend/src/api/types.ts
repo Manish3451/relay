@@ -71,6 +71,11 @@ export type AfterCall = {
   follow_up_if_missed: boolean;
   follow_up_delay_hours: number;
 };
+// what the after-call step pulls out of the transcript as JSON (backend/app/schemas/agent_spec.py Extraction)
+export type FieldType = "text" | "number" | "date" | "phone" | "yes_no" | "list";
+export type ItemField = { name: string; type: "text" | "number"; description: string };
+export type ExtractField = { name: string; type: FieldType; description: string; item_fields: ItemField[] };
+export type Extraction = { enabled: boolean; fields: ExtractField[] };
 export type AgentSpec = {
   prompt: string;
   greeting: string;
@@ -84,6 +89,7 @@ export type AgentSpec = {
   voice: VoiceSettings;
   brain: BrainSettings;
   after_call: AfterCall;
+  extraction: Extraction;
 };
 
 export type AgentTemplate = "booking" | "reminder" | "support" | "order" | "custom";
