@@ -74,6 +74,7 @@ export type AfterCall = {
 export type AgentSpec = {
   prompt: string;
   greeting: string;
+  persona_name: string;
   business_name: string;
   default_service: string | null;
   transfer_number: string | null;

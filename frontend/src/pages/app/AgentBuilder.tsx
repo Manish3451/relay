@@ -162,6 +162,7 @@ function Editor({ agent, tools, integrations, onSaved, reload }: {
                 <TextArea label="Who the agent is and how it talks" value={spec.prompt} onChange={(e) => patch({ prompt: e.target.value })} disabled={!editable} hint="The disclosure line is added by the platform and cannot be removed." error={save.error?.fields["draft.prompt"]} />
                 <TextField label="Greeting (said after the disclosure line)" value={spec.greeting} onChange={(e) => patch({ greeting: e.target.value })} disabled={!editable} />
                 <div className="formgrid">
+                  <TextField label="Agent's name (what it calls itself)" placeholder="Ava" value={spec.persona_name ?? ""} onChange={(e) => patch({ persona_name: e.target.value })} disabled={!editable} maxLength={40} hint="Empty: it just says “an automated assistant”." error={save.error?.fields["draft.persona_name"]} />
                   <TextField label="Business name (in the disclosure)" value={spec.business_name} onChange={(e) => patch({ business_name: e.target.value })} disabled={!editable} />
                   <ServiceSelect value={spec.default_service} onChange={(v) => patch({ default_service: v })} disabled={!editable} />
                   <TextField label="Transfer to (phone)" placeholder="+15550104499" value={spec.transfer_number ?? ""} onChange={(e) => patch({ transfer_number: e.target.value || null })} disabled={!editable} hint="Empty: the agent takes a message instead." error={save.error?.fields["draft.transfer_number"]} />
@@ -316,7 +317,9 @@ function PublishedDialog({ agent, version, busy, onClose, onTest, onGoLive }: {
 }
 
 function disclosure(spec: AgentSpec): string {
-  return `Hi, this is Relay, an automated assistant for ${spec.business_name || "this business"}. This call may be recorded.`;
+  const name = (spec.persona_name ?? "").trim();
+  const me = name ? `${name}, an automated assistant` : "an automated assistant";
+  return `Hi, this is ${me} for ${spec.business_name || "this business"}. This call may be recorded.`;
 }
 
 function ServiceSelect({ value, onChange, disabled }: { value: string | null; onChange: (v: string | null) => void; disabled: boolean }) {

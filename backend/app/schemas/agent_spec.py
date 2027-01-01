@@ -84,6 +84,7 @@ class AfterCall(BaseModel):
 class AgentSpec(BaseModel):
     prompt: str = Field(max_length=8000)
     greeting: str = Field(max_length=400)
+    persona_name: str = Field(default="Ava", max_length=40)  # who the agent says it is; "" = no name
     business_name: str = Field(default="", max_length=120)  # spoken in the AI disclosure line
     default_service: str | None = None  # a services.name; None = ask the caller
     transfer_number: str | None = None  # E.164; None = take a message instead of transferring
@@ -99,4 +100,6 @@ class AgentSpec(BaseModel):
     def disclosure(self) -> str:
         """The first words of every call. Added by the platform; an agent cannot remove it."""
         who = self.business_name or "this business"
-        return f"Hi, this is Relay, an automated assistant for {who}. This call may be recorded."
+        name = self.persona_name.strip()
+        me = f"{name}, an automated assistant" if name else "an automated assistant"
+        return f"Hi, this is {me} for {who}. This call may be recorded."

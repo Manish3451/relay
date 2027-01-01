@@ -37,7 +37,7 @@ async def talk(conv: Conversation, *lines: str) -> list[str]:
 async def test_opening_has_the_disclosure() -> None:
     conv = make()
     reply = await conv.start()
-    assert reply.text.startswith("Hi, this is Relay, an automated assistant for Northfield Home Services.")
+    assert reply.text.startswith("Hi, this is Ava, an automated assistant for Northfield Home Services.")
     assert reply.state == "greet"
 
 
@@ -263,3 +263,13 @@ async def test_question_with_a_service_word_goes_to_the_knowledge_base() -> None
     said = await talk(conv, "Which hair products do you use?")
     assert [e.name for e in conv.events] == ["search_knowledge"]
     assert said[1].startswith(passage)
+
+
+def test_the_disclosure_uses_the_agents_name_or_none() -> None:
+    from app.agents.templates import spec_for
+
+    spec = spec_for("booking", "Sunrise Dental")
+    spec.persona_name = "Maya"
+    assert spec.disclosure().startswith("Hi, this is Maya, an automated assistant for Sunrise Dental.")
+    spec.persona_name = "  "
+    assert spec.disclosure().startswith("Hi, this is an automated assistant for Sunrise Dental.")
