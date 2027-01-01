@@ -1,0 +1,464 @@
+{
+  "summary": {
+    "score": 1.0,
+    "right": 102,
+    "total": 102,
+    "made_up": 0,
+    "cases_perfect": 10,
+    "cost_usd": 0.001533,
+    "ms_median": 2514,
+    "ms_max": 3128,
+    "today": "2027-01-04",
+    "note": "transcripts SIMULATED (hand-written); model answers, latency and cost REAL"
+  },
+  "cases": [
+    {
+      "case": "simple",
+      "tests": "a clean order, everything said once",
+      "ms": 3128,
+      "cost_usd": 0.00017595,
+      "right": 12,
+      "total": 12,
+      "made_up": 0,
+      "wrong": [],
+      "got": {
+        "customer_name": "Ravi Kumar",
+        "company": null,
+        "phone": "+919845012345",
+        "items": [
+          {
+            "product": "2.5 mm copper wire",
+            "quantity": 200,
+            "unit": "metres",
+            "notes": null
+          },
+          {
+            "product": "modular switch boards",
+            "quantity": 10,
+            "unit": "pieces",
+            "notes": null
+          }
+        ],
+        "delivery_date": "2027-01-08",
+        "delivery_address": "14 MG Road, Bangalore",
+        "notes": null
+      },
+      "expected": {
+        "customer_name": "Ravi Kumar",
+        "company": null,
+        "phone": "9845012345",
+        "items": [
+          {
+            "product": "2.5 mm copper wire",
+            "quantity": 200,
+            "unit": "metres"
+          },
+          {
+            "product": "modular switch board",
+            "quantity": 10,
+            "unit": "pieces"
+          }
+        ],
+        "delivery_date": "2027-01-08",
+        "delivery_address": "14 MG Road, Bangalore",
+        "notes": null
+      }
+    },
+    {
+      "case": "correction",
+      "tests": "a quantity changed mid-call (10 → 12)",
+      "ms": 2514,
+      "cost_usd": 0.0001776,
+      "right": 12,
+      "total": 12,
+      "made_up": 0,
+      "wrong": [],
+      "got": {
+        "customer_name": "Meera",
+        "company": "Sri Lakshmi Electricals",
+        "phone": "+918041239876",
+        "items": [
+          {
+            "product": "6 amp MCB",
+            "quantity": 12,
+            "unit": "boxes",
+            "notes": null
+          },
+          {
+            "product": "insulation tape",
+            "quantity": 5,
+            "unit": "rolls",
+            "notes": null
+          }
+        ],
+        "delivery_date": "2027-01-05",
+        "delivery_address": "Jayanagar 4th block",
+        "notes": null
+      },
+      "expected": {
+        "customer_name": "Meera",
+        "company": "Sri Lakshmi Electricals",
+        "phone": "08041239876",
+        "items": [
+          {
+            "product": "6 amp MCB",
+            "quantity": 12,
+            "unit": "boxes"
+          },
+          {
+            "product": "insulation tape",
+            "quantity": 5,
+            "unit": "rolls"
+          }
+        ],
+        "delivery_date": "2027-01-05",
+        "delivery_address": "Jayanagar 4th block",
+        "notes": null
+      }
+    },
+    {
+      "case": "removed",
+      "tests": "an item taken back (“scratch the conduit”)",
+      "ms": 2189,
+      "cost_usd": 0.0001602,
+      "right": 12,
+      "total": 12,
+      "made_up": 0,
+      "wrong": [],
+      "got": {
+        "customer_name": "Arjun",
+        "company": null,
+        "phone": null,
+        "items": [
+          {
+            "product": "junction boxes",
+            "quantity": 30,
+            "unit": "pieces",
+            "notes": null
+          },
+          {
+            "product": "ceiling fans",
+            "quantity": 2,
+            "unit": "pieces",
+            "notes": null
+          }
+        ],
+        "delivery_date": "2027-01-15",
+        "delivery_address": null,
+        "notes": null
+      },
+      "expected": {
+        "customer_name": "Arjun",
+        "company": null,
+        "phone": null,
+        "items": [
+          {
+            "product": "junction box",
+            "quantity": 30,
+            "unit": "pieces"
+          },
+          {
+            "product": "ceiling fan",
+            "quantity": 2,
+            "unit": "pieces"
+          }
+        ],
+        "delivery_date": "2027-01-15",
+        "delivery_address": null,
+        "notes": null
+      }
+    },
+    {
+      "case": "relative_date",
+      "tests": "“day after tomorrow”, no phone given",
+      "ms": 2220,
+      "cost_usd": 0.00014565,
+      "right": 9,
+      "total": 9,
+      "made_up": 0,
+      "wrong": [],
+      "got": {
+        "customer_name": "Sanjay",
+        "company": null,
+        "phone": null,
+        "items": [
+          {
+            "product": "1.5 mm wire",
+            "quantity": 300,
+            "unit": "metres",
+            "notes": "red colour"
+          }
+        ],
+        "delivery_date": "2027-01-06",
+        "delivery_address": "Whitefield, Plot 22",
+        "notes": null
+      },
+      "expected": {
+        "customer_name": "Sanjay",
+        "company": null,
+        "phone": null,
+        "items": [
+          {
+            "product": "1.5 mm wire",
+            "quantity": 300,
+            "unit": "metres"
+          }
+        ],
+        "delivery_date": "2027-01-06",
+        "delivery_address": "Plot 22, Whitefield",
+        "notes": null
+      }
+    },
+    {
+      "case": "words",
+      "tests": "numbers and phone said in words",
+      "ms": 2757,
+      "cost_usd": 0.00016635,
+      "right": 12,
+      "total": 12,
+      "made_up": 0,
+      "wrong": [],
+      "got": {
+        "customer_name": "Fatima Sheikh",
+        "company": null,
+        "phone": "+9876543210",
+        "items": [
+          {
+            "product": "LED bulb, nine watt",
+            "quantity": 25,
+            "unit": "pieces",
+            "notes": null
+          },
+          {
+            "product": "cable, four mm",
+            "quantity": 40,
+            "unit": "metres",
+            "notes": null
+          }
+        ],
+        "delivery_date": "2027-01-11",
+        "delivery_address": null,
+        "notes": null
+      },
+      "expected": {
+        "customer_name": "Fatima Sheikh",
+        "company": null,
+        "phone": "9876543210",
+        "items": [
+          {
+            "product": "9 watt LED bulb",
+            "quantity": 25,
+            "unit": "pieces"
+          },
+          {
+            "product": "4 mm cable",
+            "quantity": 40,
+            "unit": "metres"
+          }
+        ],
+        "delivery_date": "2027-01-11",
+        "delivery_address": null,
+        "notes": null
+      }
+    },
+    {
+      "case": "hinglish",
+      "tests": "Hinglish, English agent",
+      "ms": 2650,
+      "cost_usd": 0.0001722,
+      "right": 12,
+      "total": 12,
+      "made_up": 0,
+      "wrong": [],
+      "got": {
+        "customer_name": "Pooja Verma",
+        "company": null,
+        "phone": null,
+        "items": [
+          {
+            "product": "2.5 mm wire",
+            "quantity": 100,
+            "unit": "metres",
+            "notes": null
+          },
+          {
+            "product": "switch socket",
+            "quantity": 20,
+            "unit": "pieces",
+            "notes": null
+          }
+        ],
+        "delivery_date": "2027-01-05",
+        "delivery_address": "Sector 18 Noida, shop number 7",
+        "notes": null
+      },
+      "expected": {
+        "customer_name": "Pooja Verma",
+        "company": null,
+        "phone": null,
+        "items": [
+          {
+            "product": "2.5 mm wire",
+            "quantity": 100,
+            "unit": "metres"
+          },
+          {
+            "product": "switch socket",
+            "quantity": 20,
+            "unit": "pieces"
+          }
+        ],
+        "delivery_date": "2027-01-05",
+        "delivery_address": "Shop number 7, Sector 18, Noida",
+        "notes": null
+      }
+    },
+    {
+      "case": "sparse",
+      "tests": "almost nothing given: every unknown must stay empty",
+      "ms": 1519,
+      "cost_usd": 0.00010875,
+      "right": 6,
+      "total": 6,
+      "made_up": 0,
+      "wrong": [],
+      "got": {
+        "customer_name": null,
+        "company": null,
+        "phone": null,
+        "items": [],
+        "delivery_date": null,
+        "delivery_address": null,
+        "notes": null
+      },
+      "expected": {
+        "customer_name": null,
+        "company": null,
+        "phone": null,
+        "items": [],
+        "delivery_date": null,
+        "delivery_address": null,
+        "notes": null
+      }
+    },
+    {
+      "case": "note",
+      "tests": "a real delivery note vs. chit-chat",
+      "ms": 2330,
+      "cost_usd": 0.00015165,
+      "right": 9,
+      "total": 9,
+      "made_up": 0,
+      "wrong": [],
+      "got": {
+        "customer_name": "Thomas",
+        "company": null,
+        "phone": "+919900122334",
+        "items": [
+          {
+            "product": "8-way distribution board",
+            "quantity": 4,
+            "unit": "pieces",
+            "notes": null
+          }
+        ],
+        "delivery_date": "2027-01-07",
+        "delivery_address": "3 Church Street",
+        "notes": "Please call me before you deliver, the gate is locked."
+      },
+      "expected": {
+        "customer_name": "Thomas",
+        "company": null,
+        "phone": "9900122334",
+        "items": [
+          {
+            "product": "8 way distribution board",
+            "quantity": 4,
+            "unit": "pieces"
+          }
+        ],
+        "delivery_date": "2027-01-07",
+        "delivery_address": "3 Church Street",
+        "notes": "call before delivery"
+      }
+    },
+    {
+      "case": "readback_fix",
+      "tests": "the caller fixes the read-back (unit and product)",
+      "ms": 2574,
+      "cost_usd": 0.00016425,
+      "right": 12,
+      "total": 12,
+      "made_up": 0,
+      "wrong": [],
+      "got": {
+        "customer_name": "Kiran Rao",
+        "company": "Rao Traders",
+        "phone": null,
+        "items": [
+          {
+            "product": "1 mm flexible wire",
+            "quantity": 6,
+            "unit": "coils",
+            "notes": null
+          },
+          {
+            "product": "cable clips",
+            "quantity": 2,
+            "unit": "kg",
+            "notes": "12 mm"
+          }
+        ],
+        "delivery_date": null,
+        "delivery_address": null,
+        "notes": null
+      },
+      "expected": {
+        "customer_name": "Kiran Rao",
+        "company": "Rao Traders",
+        "phone": null,
+        "items": [
+          {
+            "product": "1 mm flexible wire",
+            "quantity": 6,
+            "unit": "coils"
+          },
+          {
+            "product": "12 mm cable clips",
+            "quantity": 2,
+            "unit": "kg"
+          }
+        ],
+        "delivery_date": null,
+        "delivery_address": null,
+        "notes": null
+      }
+    },
+    {
+      "case": "service",
+      "tests": "custom fields: yes/no, number, date (not an order)",
+      "ms": 1707,
+      "cost_usd": 0.00011085,
+      "right": 6,
+      "total": 6,
+      "made_up": 0,
+      "wrong": [],
+      "got": {
+        "customer_name": "Neha Gupta",
+        "issue": "AC stopped cooling",
+        "urgent": true,
+        "budget": 1500,
+        "visit_date": "2027-01-04",
+        "phone": "9123456789"
+      },
+      "expected": {
+        "customer_name": "Neha Gupta",
+        "issue": "AC not cooling",
+        "urgent": true,
+        "budget": 1500,
+        "visit_date": "2027-01-04",
+        "phone": "9123456789"
+      }
+    }
+  ]
+}

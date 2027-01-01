@@ -24,7 +24,7 @@ import logging
 import re
 import time
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol
 
 from sqlalchemy import select
@@ -57,6 +57,17 @@ def _describe(f: ExtractField) -> str:
     return line
 
 
+def _calendar(today: date, days: int = 14) -> str:
+    """The next two weeks as a lookup table. Models are bad at weekday arithmetic (the eval caught "Friday" →
+    a Wednesday), and good at reading a table: "Fri 2027-01-08"."""
+    rows = []
+    for n in range(days):
+        d = today + timedelta(days=n)
+        tag = " (today)" if n == 0 else " (tomorrow)" if n == 1 else ""
+        rows.append(f"{d.strftime('%a')} {d.isoformat()}{tag}")
+    return ", ".join(rows)
+
+
 def build_messages(fields: list[ExtractField], transcript: str, today: date, tz: str) -> list[dict[str, str]]:
     keys = "\n".join(_describe(f) for f in fields)
     system = (
@@ -66,8 +77,9 @@ def build_messages(fields: list[ExtractField], transcript: str, today: date, tz:
         "- Use null (or [] for a list) when the caller never said it. Never guess or invent.\n"
         "- When the caller corrected or changed something, use the final version.\n"
         "- Only what the caller said or confirmed. No comments about the call itself.\n"
-        f"- Today is {today.strftime('%A')} {today.isoformat()} ({tz}). Write dates as YYYY-MM-DD, so "
-        "\"Friday\" becomes the date of the coming Friday.\n"
+        f"- Today is {today.strftime('%A')} {today.isoformat()} ({tz}). Write dates as YYYY-MM-DD. Look the day up "
+        f"in this calendar, don't count: {_calendar(today)}. \"Friday\" = the first Friday after today; "
+        "\"next Monday\" = the first Monday after today. A date field stays null unless the caller named a day.\n"
         "- number: a JSON number (\"two hundred\" → 200). yes_no: true or false. phone: digits, with + and "
         "country code if said.\n"
         "- No text outside the JSON."

@@ -161,3 +161,39 @@ calls.
   measured** here; it can only come from traces of real browser or phone calls.
 - **Real callers**: the pretend caller is scripted. It reacts to the agent's question type, but it cannot improvise
   like a person.
+
+## Extraction eval: call → JSON (10 cases, MEASURED 2027-01-01)
+
+What it checks: after a call, does the model fill the agent's fields correctly from the transcript? It uses the real
+prompt, model (`anthropic/claude-haiku-5.5` on OpenRouter, temperature 0) and clean-up (`coerce()`) that run after
+every call. Code: `backend/eval/extraction.py`; scorer tests: `backend/tests/test_extraction_eval.py`.
+
+**The transcripts are SIMULATED** (hand-written). The model's answers, the latency and the cost are **REAL**.
+"Today" is fixed at Monday 2027-01-04, so every date has one right answer.
+
+Cases: a clean order · a quantity corrected (10 → 12) · an item taken back · "day after tomorrow" with no phone ·
+numbers and a phone said in words · Hinglish · a caller who orders nothing (every field must stay empty) · a real
+delivery note next to chit-chat · a caller fixing the read-back · custom fields (yes/no, number, date) for an AC repair.
+
+Scoring: every field is one check; every ordered item is 3 checks (product, quantity, unit); an item the caller never
+ordered costs 3. A value where the answer is empty counts as **made up**. Product names match loosely (word order,
+plurals, "four mm" = "4 mm"); numbers, dates and phone digits must match exactly.
+
+| Run | Prompt | Score | Perfect cases | Made up | Median / max latency | Cost (10 calls) |
+|---|---|---|---|---|---|---|
+| 1 | weekday stated, model does the date maths | 99/102 (97.1%)* | 7/10 | 1 | 2,789 / 3,644 ms | $0.001288 |
+| 2 | + a 14-day calendar to look up, "null unless a day was named" | **102/102 (100%)** | 10/10 | 0 | 2,514 / 3,128 ms | $0.001533 |
+
+\* Run 1 first scored 93/108: two of the misses were my scorer ("junction boxes" ≠ "junction box", "four mm" ≠ "4 mm"),
+not the model. After fixing the scorer, run 1's saved answers re-score (free, `--rescore`) to 99/102.
+
+What run 1 got wrong, all dates: "Friday" → 2027-01-06 (a Wednesday); "next Monday" → 2027-01-09 (a Saturday); and
+a delivery date invented for a call where no day was said. Models are weak at weekday arithmetic and good at reading
+a table, so the prompt now carries the next 14 days (`_calendar()` in `backend/app/postcall/extract.py`).
+
+**Read the 100% with care.** It is one run of 10 cases that I wrote, and the prompt was fixed after seeing run 1's
+failures, so the suite now flatters that fix. The next honest step is 10 new transcripts the prompt has never seen,
+ideally from real calls.
+
+Run: `LLM_API_KEY=… uv run python -m eval.extraction` (paid, ≈ $0.0015) · `--dry` (free) · `--rescore <file>` (free).
+Results: `backend/eval/results/extraction-20270101T161153Z.json` (run 1), `…T161348Z.json` (run 2).
