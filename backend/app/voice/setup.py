@@ -121,6 +121,7 @@ async def build_conversation(call: CallSpec, settings: Settings, tools: ToolExec
 
 async def finish_call(call: CallSpec, outcome: str | None) -> None:
     """After hang-up. Each step is separate: one failing never stops the next (both are retried elsewhere)."""
+    from app.postcall.extract import run_extraction
     from app.postcall.service import run_post_call
     from app.scheduler.outcomes import record_outbound_result
 
@@ -133,3 +134,7 @@ async def finish_call(call: CallSpec, outcome: str | None) -> None:
         await run_post_call(call.org_id, call.call_id)
     except Exception:  # post-call is idempotent; a failure is logged and the call itself stays saved
         log.exception("post-call actions failed for call %s", call.call_id)
+    try:  # the call → JSON, after the free steps so a slow model never holds them up
+        await run_extraction(call.org_id, call.call_id)
+    except Exception:  # noqa: BLE001 - logged; the call and its summary are already saved
+        log.exception("extraction failed for call %s", call.call_id)

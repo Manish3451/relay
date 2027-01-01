@@ -29,7 +29,7 @@ from app.webhooks.signing import sign
 
 log = logging.getLogger(__name__)
 
-EVENTS = ("call.started", "call.ended", "booking.created", "booking.cancelled", "booking.rescheduled",
+EVENTS = ("call.started", "call.ended", "call.extracted", "booking.created", "booking.cancelled", "booking.rescheduled",
           "callback.scheduled", "transfer.requested", "message.taken", "ping")
 MAX_ATTEMPTS = 3
 RETRY_AFTER = (timedelta(minutes=1), timedelta(minutes=5))

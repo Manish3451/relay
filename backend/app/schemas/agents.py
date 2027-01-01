@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from app.schemas.agent_spec import AgentSpec
 from app.schemas.common import Out
 
-TemplateName = Literal["booking", "reminder", "support", "custom"]
+TemplateName = Literal["booking", "reminder", "support", "order", "custom"]
 
 
 class AgentSummary(BaseModel):

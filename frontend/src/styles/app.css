@@ -174,3 +174,13 @@
 .prompted-foot { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .prompted-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .prompted-full { display: grid; gap: 10px; }
+
+/* What was captured (components/ExtractionCard.tsx) */
+.extract-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.extract-kv { display: grid; gap: 8px; margin: 0; }
+.extract-row { display: grid; grid-template-columns: minmax(110px, 34%) 1fr; gap: 12px; align-items: baseline; }
+.extract-row--list { grid-template-columns: 1fr; gap: 4px; }
+.extract-row dt { font-size: var(--text-sm); color: var(--color-muted); }
+.extract-row dd { margin: 0; font-size: var(--text-sm); }
+.extract-json { margin: 0; padding: 12px; border-radius: 8px; background: var(--color-desk); font-size: 12.5px;
+  line-height: 1.5; overflow: auto; max-height: 420px; white-space: pre; }

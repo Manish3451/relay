@@ -32,6 +32,7 @@ async def detail(session: AsyncSession, org_id: uuid.UUID, call_id: uuid.UUID) -
         tool_runs=[ToolRunOut.model_validate(t) for t in await repo.tool_runs(session, call_id)],
         messages=[MessageOut.model_validate(m) for m in await repo.messages(session, org_id, call_id=call_id)],
         booking_ids=await repo.booking_ids(session, call_id),
+        extraction=await session.scalar(select(Call.extraction).where(Call.id == call_id)),
     )
 
 

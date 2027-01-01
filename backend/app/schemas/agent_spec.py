@@ -90,6 +90,44 @@ class AfterCall(BaseModel):
     follow_up_delay_hours: int = Field(default=24, ge=1, le=24 * 14)
 
 
+# ---------------------------------------------------------------- extraction: the call → JSON
+# After the call, a language model reads the transcript and fills these fields (app/postcall/extract.py).
+#   text · number · date (YYYY-MM-DD) · phone (E.164 or as said) · yes_no (true/false) · list (rows of item_fields)
+FieldType = Literal["text", "number", "date", "phone", "yes_no", "list"]
+FIELD_NAME = r"^[a-z][a-z0-9_]{0,39}$"  # snake_case: it becomes a JSON key
+
+
+class ItemField(BaseModel):
+    name: str = Field(pattern=FIELD_NAME)
+    type: Literal["text", "number"] = "text"
+    description: str = Field(default="", max_length=200)
+
+
+class ExtractField(BaseModel):
+    name: str = Field(pattern=FIELD_NAME)
+    type: FieldType = "text"
+    description: str = Field(default="", max_length=200)  # tells the model what belongs here
+    item_fields: list[ItemField] = Field(default_factory=list, max_length=10)  # only for type "list"
+
+    @model_validator(mode="after")
+    def _list_has_items(self) -> ExtractField:
+        if self.type == "list" and not self.item_fields:
+            raise ValueError(f"{self.name}: a list field needs at least one item field")
+        return self
+
+
+class Extraction(BaseModel):
+    enabled: bool = False
+    fields: list[ExtractField] = Field(default_factory=list, max_length=30)
+
+    @model_validator(mode="after")
+    def _unique_names(self) -> Extraction:
+        names = [f.name for f in self.fields]
+        if len(names) != len(set(names)):
+            raise ValueError("extraction field names must be unique")
+        return self
+
+
 class AgentSpec(BaseModel):
     prompt: str = Field(max_length=8000)
     greeting: str = Field(max_length=400)
@@ -105,6 +143,7 @@ class AgentSpec(BaseModel):
     voice: VoiceSettings = Field(default_factory=VoiceSettings)
     brain: BrainSettings = Field(default_factory=BrainSettings)
     after_call: AfterCall = Field(default_factory=AfterCall)
+    extraction: Extraction = Field(default_factory=Extraction)
 
     def disclosure(self) -> str:
         """The first words of every call. Added by the platform; an agent cannot remove it."""

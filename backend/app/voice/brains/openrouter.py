@@ -35,9 +35,12 @@ class OpenRouterBrain:
                              "content": json.dumps({"ok": ev.result.ok, **ev.result.data}, default=str)})
         pending.clear()
         if view.starting:
-            messages.append({"role": "user", "content": "[the call connected; greet the caller]" if
-                             view.direction == "inbound" else f"[the person picked up; you called about: "
-                                                              f"{view.purpose or 'a follow-up'}]"})
+            # The platform has already spoken the disclosure ("Hi, this is Ava…"): the model continues from it
+            # instead of saying hello a second time.
+            said = f'The platform already said: "{view.spec.disclosure()}" Do not greet again.'
+            messages.append({"role": "user", "content": f'[the call connected. {said} Now say, in your own words: '
+                             f'"{view.spec.greeting}"]' if view.direction == "inbound" else
+                             f"[the person picked up. {said} You called about: {view.purpose or 'a follow-up'}]"})
         elif view.user_text is not None:
             messages.append({"role": "user", "content": view.user_text})
 

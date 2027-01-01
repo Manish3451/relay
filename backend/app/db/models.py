@@ -47,7 +47,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 EMBEDDING_DIM = 256  # app/kb/embed.py: hashed bag of words; free and offline
 
 ROLES = ("owner", "admin", "member", "viewer")
-AGENT_TEMPLATES = ("booking", "reminder", "support", "custom")
+AGENT_TEMPLATES = ("booking", "reminder", "support", "order", "custom")
 AGENT_STATUSES = ("draft", "live", "paused")
 KB_STATUSES = ("pending", "indexed", "failed")
 NUMBER_PROVIDERS = ("browser", "twilio")
@@ -378,6 +378,7 @@ class Call(Base):
     summary: Mapped[str] = mapped_column(Text, default="")
     provider_sid: Mapped[str | None] = mapped_column(String(64))
     is_test: Mapped[bool] = mapped_column(Boolean, default=False)
+    extraction: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # the call → JSON (app/postcall/extract.py)
     started_at: Mapped[datetime] = _created()
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     duration_ms: Mapped[int | None] = mapped_column(Integer)

@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router";
 
 import { callsApi } from "../../api/calls";
 import type { CallDetail as Detail, ToolRun, Turn } from "../../api/types";
+import { ExtractionCard } from "../../components/ExtractionCard";
 import { OutcomeTag, outcomeLabel } from "../../components/status";
 import { Legend, Line, Waterfall, hasStages, percentile } from "../../components/trace";
 import { ErrorState, HeadRow, KV, Loading, PanelBox, Tag } from "../../components/ui";
@@ -31,6 +32,7 @@ function View({ c }: { c: Detail }) {
   const p50 = percentile(audio, 50);
   const path = c.turns.reduce<string[]>((acc, t) => (acc.at(-1) === t.state ? acc : [...acc, t.state]), []);
   const interruptions = c.turns.filter((t) => t.interrupted).length;
+  const extractRun = c.tool_runs.find((r) => r.tool === "postcall.extract");
   const runsByTurn = new Map<number, ToolRun[]>();
   const orphanRuns: ToolRun[] = [];
   for (const r of c.tool_runs) {
@@ -96,6 +98,9 @@ function View({ c }: { c: Detail }) {
             ]} />
             {c.outcome ? <span className="pressed" style={{ position: "static", justifySelf: "end" }}>{outcomeLabel(c.outcome)}</span> : null}
           </article>
+          {c.extraction || extractRun ? (
+            <ExtractionCard data={c.extraction} callNumber={c.number} error={extractRun && !extractRun.ok ? extractRun.error : null} />
+          ) : null}
           <ToolRuns runs={[...c.tool_runs]} extra={orphanRuns.length} />
           <PanelBox title="After the call" bodyless>
             {c.messages.length ? (

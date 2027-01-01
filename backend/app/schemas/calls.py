@@ -81,6 +81,7 @@ class CallDetail(CallSummary):
     tool_runs: list[ToolRunOut]
     messages: list[MessageOut]
     booking_ids: list[uuid.UUID]
+    extraction: dict[str, Any] | None = None  # the call → JSON; None = not extracted (yet, or no fields)
 
 
 class BookingBrief(BaseModel):

@@ -4,6 +4,7 @@ edits everything. The product is generic; these are four common jobs a front des
     booking    answers, finds or creates the caller, offers real slots, books, confirms by text
     reminder   calls out about an existing booking: confirm, move or cancel it
     support    answers questions from the knowledge base, takes a message or hands over
+    order      takes a product order on the phone (items, quantities, delivery); the order comes out as JSON
     custom     the bare flow, for anything else
 """
 
@@ -11,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.schemas.agent_spec import AfterCall, AgentSpec, Flow, FlowState
+from app.schemas.agent_spec import AfterCall, AgentSpec, ExtractField, Extraction, Flow, FlowState, ItemField
 
 # The full default prompt of each job, shown whole in the builder so a business can read and change every line.
 # Same sections in each: who you are · your goal · how you sound · how a call goes · rules · never.
@@ -90,6 +91,43 @@ HOW A CALL GOES
 6. Check the question is answered, then say goodbye.
 
 {_RULES}"""
+
+_ORDER = f"""WHO YOU ARE
+You take orders on the phone for the business: a shop or supplier. Callers tell you what they want to buy.
+
+YOUR GOAL
+Every order ends the call complete and read back: each item with its quantity and unit, who it is for, and when
+and where it should be delivered.
+
+{_SOUND}
+
+HOW A CALL GOES
+1. Greet the caller and ask what they would like to order.
+2. For each item, get the product, the size or type if it matters (for example "2.5 mm copper wire"), the
+   quantity and the unit (metres, pieces, boxes). Ask when something is missing.
+3. After each item, ask "Anything else?" until they are done.
+4. Ask for their name, a phone number, the delivery address and the day they need it.
+5. Read the whole order back, item by item, and wait for a clear yes. Fix anything they correct.
+6. Tell them the team will confirm price and delivery, then say goodbye.
+
+{_RULES}
+- Never promise a price, stock or a delivery time: the team confirms those after the call."""
+
+# The Order preset: what the after-call extraction pulls out of the transcript (app/postcall/extract.py).
+ORDER_FIELDS = [
+    ExtractField(name="customer_name", type="text", description="The caller's name"),
+    ExtractField(name="company", type="text", description="The caller's company or shop, if they said one"),
+    ExtractField(name="phone", type="phone", description="The phone number to reach them"),
+    ExtractField(name="items", type="list", description="Every product they ordered, after any corrections",
+                 item_fields=[ItemField(name="product", description="The product, with size or type"),
+                              ItemField(name="quantity", type="number", description="How many"),
+                              ItemField(name="unit", description="metres, pieces, boxes, kg…"),
+                              ItemField(name="notes", description="Colour, brand or anything else about it")]),
+    ExtractField(name="delivery_date", type="date", description="The day they need it"),
+    ExtractField(name="delivery_address", type="text", description="Where to deliver"),
+    ExtractField(name="notes", type="text", description="Only a request or detail the caller gave that fits no other "
+                 "field (for example \"call before delivery\"). Not a summary of the call."),
+]
 
 _CUSTOM = f"""WHO YOU ARE
 Describe the agent: who it works for and what it is for. Example: "You answer the phone for a bakery and take
@@ -173,6 +211,24 @@ def _support() -> AgentSpec:
     )
 
 
+def _order() -> AgentSpec:
+    return AgentSpec(
+        prompt=_ORDER,
+        greeting="What would you like to order today?",
+        flow=Flow(states=[
+            FlowState(name="greet", instruction="Greet the caller and ask what they would like to order."),
+            FlowState(name="collect", instruction="Take each item: product, size or type, quantity, unit. Ask "
+                                                  "'Anything else?' until they are done."),
+            FlowState(name="identify", tools=["find_contact", "create_contact"],
+                      instruction="Get their name, phone number, delivery address and the day they need it."),
+            FlowState(name="confirm", instruction="Read the whole order back and wait for a clear yes."),
+            FlowState(name="close", instruction="Say the team will confirm price and delivery. Goodbye."),
+        ]),
+        after_call=AfterCall(send_confirmation=False, follow_up_if_missed=False),
+        extraction=Extraction(enabled=True, fields=ORDER_FIELDS),
+    )
+
+
 def _custom() -> AgentSpec:
     return AgentSpec(
         prompt=_CUSTOM,
@@ -194,6 +250,8 @@ TEMPLATES: dict[str, Template] = {
                  "confirm, move or cancel it.", _reminder()),
         Template("support", "Questions and messages", "Answers from your knowledge base, takes a message or hands "
                  "over to a person.", _support()),
+        Template("order", "Sales order taker", "Takes a product order on the phone. After the call, the order "
+                 "(items, quantities, delivery) comes out as JSON.", _order()),
         Template("custom", "Start from scratch", "The basic flow: greet, collect, close. Add states and tools "
                  "yourself.", _custom()),
     )

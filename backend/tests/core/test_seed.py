@@ -13,7 +13,7 @@ async def test_seed_twice_adds_nothing_new(db) -> None:
     org_id = await seed()
     assert await seed() == org_id
     async with org_session(org_id) as s:
-        assert await s.scalar(select(func.count()).select_from(Agent)) == 4
+        assert await s.scalar(select(func.count()).select_from(Agent)) == 5
         assert await s.scalar(select(func.count()).select_from(Contact)) == 3
         assert await s.scalar(select(func.count()).select_from(PhoneNumber)) == 1
         assert await s.scalar(select(func.count()).select_from(KbChunk)) >= 1

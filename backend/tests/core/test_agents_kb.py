@@ -14,7 +14,7 @@ async def _agent(client, headers, template="booking", name="Front desk") -> dict
 
 async def test_templates_are_valid_specs(client, org_headers) -> None:
     tpls = (await client.get("/v1/agents/templates", headers=org_headers)).json()
-    assert {t["template"] for t in tpls} == {"booking", "reminder", "support", "custom"}
+    assert {t["template"] for t in tpls} == {"booking", "reminder", "support", "order", "custom"}
     for t in tpls:
         assert t["spec"]["flow"]["states"][0]["name"] == "greet"
 

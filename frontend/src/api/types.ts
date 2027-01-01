@@ -86,7 +86,7 @@ export type AgentSpec = {
   after_call: AfterCall;
 };
 
-export type AgentTemplate = "booking" | "reminder" | "support" | "custom";
+export type AgentTemplate = "booking" | "reminder" | "support" | "order" | "custom";
 export type AgentStatus = "draft" | "live" | "paused";
 
 export type AgentSummary = {
@@ -292,6 +292,7 @@ export type CallDetail = CallSummary & {
   tool_runs: ToolRun[];
   messages: Message[];
   booking_ids: Id[];
+  extraction: Record<string, unknown> | null; // the call → JSON (after the call; null until then or without fields)
 };
 export type ContactActivity = { calls: CallSummary[]; bookings: Booking[]; messages: Message[] };
 
@@ -458,7 +459,7 @@ export type Integration = {
   description: string;
 };
 export const WEBHOOK_EVENTS = [
-  "call.started", "call.ended", "booking.created", "booking.cancelled", "booking.rescheduled",
+  "call.started", "call.ended", "call.extracted", "booking.created", "booking.cancelled", "booking.rescheduled",
   "callback.scheduled", "transfer.requested", "message.taken",
 ] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number] | "ping";
