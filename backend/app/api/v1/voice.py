@@ -7,12 +7,17 @@
     GET  /v1/voices                         → every voice an agent can pick, with its sample's URL
     GET  /v1/speech/status?wake=true        → is the earshot-speech GPU awake? wake=true waits long enough for the
                                               request itself to wake it (Modal starts a sleeping GPU on a request)
+    POST /v1/speech/prewake                 → NO login: the site calls it the moment anyone opens Relay, so the
+                                              GPU is warm by the time they log in and press Call (see prewake())
 """
 
 from __future__ import annotations
 
+import asyncio
+import logging
+import time
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel
@@ -29,6 +34,7 @@ from app.voice.setup import CallSpec, load_agent
 from app.voice.speech.service import ServiceTTS
 
 router = APIRouter(tags=["voice"])
+log = logging.getLogger(__name__)
 
 
 class TestCallIn(BaseModel):
@@ -80,6 +86,71 @@ async def speech_status(ctx: Ctx, wake: bool = False) -> SpeechStatus:
         return SpeechStatus(provider="speech", ready=False, sleeps=sleeps, detail=type(exc).__name__)
     finally:
         await client.aclose()
+
+
+# ---------------------------------------------------------------- pre-wake (public)
+#   visitor opens any Relay page ─► POST /v1/speech/prewake ─► (guards) ─► background GET /health on the GPU
+#   answers at once; the ~76 s cold start happens while they read the page or log in.
+# Anyone can call this, and every wake-up keeps the L40S awake ~10 min (≈ $0.33). Two guards cap the spend:
+#   1. cooldown: one wake request per PREWAKE_COOLDOWN_S (the GPU stays up 10 min after a request anyway)
+#   2. daily cap: at most PREWAKE_PER_DAY wake requests per UTC day, per app container
+# Worst case from strangers: 24 × ≈ 11 min of GPU ≈ $9 a day. Logged-in calls (/v1/speech/status) are not capped.
+PREWAKE_COOLDOWN_S = 300.0
+PREWAKE_PER_DAY = 24
+PREWAKE_WAIT_S = 120.0  # long enough for a cold start; nobody waits on it
+
+
+class _Prewake:
+    def __init__(self) -> None:
+        self.last = 0.0  # time.monotonic() of the last wake request
+        self.day = ""
+        self.count = 0
+
+    def allow(self, now: float, today: str) -> str | None:
+        """None = go ahead; otherwise why not (for the response and the log)."""
+        if today != self.day:
+            self.day, self.count = today, 0
+        if self.last and now - self.last < PREWAKE_COOLDOWN_S:
+            return "cooldown"
+        if self.count >= PREWAKE_PER_DAY:
+            return "daily_cap"
+        self.last, self.count = now, self.count + 1
+        return None
+
+
+_prewake = _Prewake()
+_tasks: set[asyncio.Task[None]] = set()  # keep a reference, or the task can be collected mid-flight
+
+
+async def _wake_gpu(url: str, headers: dict[str, str]) -> None:
+    client = ServiceTTS(url, headers)
+    t0 = time.perf_counter()
+    try:
+        await client.health(PREWAKE_WAIT_S)
+        log.info("prewake: speech GPU ready after %.1f s", time.perf_counter() - t0)
+    except Exception as exc:  # noqa: BLE001 - best effort: the call page wakes it again if this failed
+        log.warning("prewake: GPU not ready (%s)", type(exc).__name__)
+    finally:
+        await client.aclose()
+
+
+class PrewakeOut(BaseModel):
+    started: bool
+    reason: str | None = None  # "cooldown", "daily_cap" or "not_needed" when nothing was started
+
+
+@router.post("/v1/speech/prewake", response_model=PrewakeOut, status_code=202)
+async def prewake() -> PrewakeOut:
+    s = get_settings()
+    if "speech" not in (s.stt_provider, s.tts_provider) or ".modal.run" not in s.speech_url:
+        return PrewakeOut(started=False, reason="not_needed")  # no sleeping GPU to wake
+    why = _prewake.allow(time.monotonic(), datetime.now(UTC).date().isoformat())
+    if why:
+        return PrewakeOut(started=False, reason=why)
+    task = asyncio.create_task(_wake_gpu(s.speech_url, s.speech_headers()))
+    _tasks.add(task)
+    task.add_done_callback(_tasks.discard)
+    return PrewakeOut(started=True)
 
 
 class VoiceOut(BaseModel):
