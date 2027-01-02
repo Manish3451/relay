@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -26,6 +27,21 @@ from app.api.routers import all_routers
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.db.session import get_engine
+
+
+def _show_app_logs() -> None:
+    """Send our own log lines (loggers named app.*) at INFO and up to stdout, which Modal shows in its logs.
+    Without a handler Python prints only warnings, so log.info(...) lines, like "prewake: speech GPU ready after
+    92 s", were silently dropped. Only the app.* loggers: libraries (httpx, sqlalchemy) stay quiet."""
+    app_log = logging.getLogger("app")
+    if not app_log.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+        app_log.addHandler(handler)
+        app_log.setLevel(logging.INFO)
+
+
+_show_app_logs()
 
 
 @asynccontextmanager
